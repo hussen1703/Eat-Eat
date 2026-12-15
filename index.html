@@ -761,15 +761,23 @@
       return tags.includes(tag) || cat.includes(tag);
     }
 
+    // ฟังก์ชันช่วยล้างคำที่ทำให้สับสนเรื่อง "เนื้อวัว"
+    function hasRealBeef(text) {
+      const cleaned = text
+        .replace(/เนื้อไก่|เนื้อปลา|เนื้อน่อง|เนื้อเนียน|เนื้อนุ่ม|เนื้อปู|เนื้อกุ้ง|เนื้อเป็ด|เนื้อสัตว์|เนื้อแน่น|เนื้อใน|เนื้อสัมผัส|เนื้อแท้|เนื้อเยื่อ/g, '');
+      return /เนื้อวัว|หางวัว|ริบอาย|วากิว|เนื้อตุ๋น|เนื้อย่าง|เนื้อเปื่อย|เนื้อสด|เนื้อสไลซ์|เนื้อสับ|เนื้อติดมัน|เนื้อแดดเดียว|เนื้อเค็ม|กะเพราเนื้อ|มะตะบะเนื้อ|พะแนงเนื้อ|น้ำตกเนื้อ|ก๋วยเตี๋ยวเนื้อ|ก๋วยเตี๋ยวเรือเนื้อ|สเต๊กเนื้อ|เบอร์เกอร์เนื้อ/.test(cleaned) || cleaned.includes('เนื้อ');
+    }
+
     function matchesIngredientLock(m, lockIng) {
       if (!lockIng) return true;
       const raw = (m.name + ' ' + (m.category || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.ingredients || []).join(' ')).toLowerCase();
+
       if (lockIng === 'ไก่') {
-        return raw.replace(/ไข่ไก่/g, '').includes('ไก่');
+        const clean = raw.replace(/ไข่ไก่/g, '');
+        return clean.includes('ไก่');
       }
       if (lockIng === 'เนื้อ') {
-        const clean = raw.replace(/เนื้อไก่|เนื้อปลา|เนื้อน่อง|เนื้อเนียน|เนื้อนุ่ม|เนื้อปู|เนื้อกุ้ง|เนื้อเป็ด/g, '');
-        return /เนื้อ|หางวัว|เนื้อวัว/.test(clean);
+        return hasRealBeef(raw);
       }
       if (lockIng === 'กุ้ง') {
         return raw.includes('กุ้ง');
@@ -779,7 +787,8 @@
         return clean.includes('ปลา') || clean.includes('ทูน่า');
       }
       if (lockIng === 'ไข่') {
-        return raw.replace(/ไข่มุก/g, '').includes('ไข่');
+        const clean = raw.replace(/ไข่มุก/g, '');
+        return clean.includes('ไข่');
       }
       if (lockIng === 'กะทิ') {
         return raw.includes('กะทิ');
@@ -807,13 +816,19 @@
         // กรองแบบพิมพ์สด (Real-time Filter)
         if (searchQ && !textAll.includes(searchQ)) return false;
 
+        // ข้อจำกัด / แพ้อาหาร
         if (allergies.includes('no-spicy') && (m.tags || []).includes('เผ็ด')) return false;
-        if (allergies.includes('no-seafood') && /กุ้ง|ปลาหมึก|ปู|หอย|ทะเล/.test(textAll)) return false;
-        if (allergies.includes('no-beef') && (/เนื้อ|หางวัว/.test(textAll.replace(/เนื้อไก่|เนื้อปลา|เนื้อน่อง|เนื้อเนียน|เนื้อนุ่ม|เนื้อปู|เนื้อกุ้ง|เนื้อเป็ด/g, '')))) return false;
+        if (allergies.includes('no-seafood')) {
+          const seafoodClean = textAll.replace(/น้ำปลา/g, '');
+          if (/กุ้ง|ปลาหมึก|ปู|หอย|ทะเล|ปลา|ทูน่า|กะปิ/.test(seafoodClean)) return false;
+        }
+        if (allergies.includes('no-beef') && hasRealBeef(textAll)) return false;
         if (allergies.includes('no-nuts') && /ถั่ว|เม็ดมะม่วง/.test(textAll)) return false;
 
+        // ล็อกวัตถุดิบหลัก
         if (lockIng && !matchesIngredientLock(m, lockIng)) return false;
 
+        // แท็กแนวที่อยากกิน
         if (selectedRandomTags.length > 0) {
           const matchAllSelected = selectedRandomTags.every(t => matchesTagFilter(m, t));
           if (!matchAllSelected) return false;
@@ -1777,3 +1792,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
