@@ -1029,7 +1029,8 @@
       let ticks = 0;
       const interval = setInterval(() => {
         const temp = pool[Math.floor(Math.random() * pool.length)];
-        document.getElementById('slot-display').innerHTML = `<div class="flex flex-col items-center gap-1"><span class="text-3xl">${getMenuSticker(temp).emoji}</span><p class="text-xl font-bold text-orange-600">${temp.name}</p></div>`;
+        document.getElementById('slot-emoji').textContent = getMenuSticker(temp).emoji;
+        document.getElementById('slot-display').innerHTML = `<p class="text-xl font-bold text-orange-600">${temp.name}</p>`;
         playBeep(400 + (ticks * 20), 0.04);
         ticks++;
         if (ticks >= 18) {
@@ -1040,7 +1041,7 @@
           currentRandomMenu = winner;
           playBeep(780, 0.15);
           document.getElementById('slot-emoji').textContent = getMenuSticker(winner).emoji;
-          document.getElementById('slot-display').innerHTML = `<div class="flex flex-col items-center gap-1"><span class="text-4xl">${getMenuSticker(winner).emoji}</span><p class="text-2xl font-bold text-orange-950">${winner.name}</p><span class="text-xs text-orange-600 font-semibold">${getMenuSticker(winner).label}</span></div>`;
+          document.getElementById('slot-display').innerHTML = `<div class="flex flex-col items-center gap-1"><p class="text-2xl font-bold text-orange-950">${winner.name}</p><span class="text-xs text-orange-600 font-semibold">${getMenuSticker(winner).label}</span></div>`;
 
           document.getElementById('res-category').textContent = winner.category || 'เมนูแนะนำ';
           document.getElementById('res-title').textContent = `${getMenuSticker(winner).emoji} ${winner.name}`;
