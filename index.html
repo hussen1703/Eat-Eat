@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -446,40 +445,56 @@
     </div>
   </div>
 
-  <!-- โหลดไฟล์ข้อมูล 2 ไฟล์แยกกัน -->
+  <!-- โหลดไฟล์ข้อมูลเมนูภายนอก (รองรับทั้ง 2 ไฟล์แยก และไฟล์เดิม) -->
   <script src="menus_buy.js"></script>
   <script src="menus_cook.js"></script>
+  <script src="menus.js"></script>
 
   <!-- ระบบการทำงานหลักของเว็บแอป -->
   <script>
-    // รวมข้อมูลจาก 2 ไฟล์เข้าด้วยกันอย่างเป็นระบบ (รวมเป็น 160 เมนูที่มี 40 เมนูซ้ำกัน)
+    // ฟังก์ชันรวบรวมเมนู (รองรับทั้ง menus_buy.js + menus_cook.js หรือ menus.js เดิม)
     function buildMasterMenus() {
       const buyList = (typeof MENUS_BUY !== 'undefined') ? MENUS_BUY : [];
       const cookList = (typeof MENUS_COOK !== 'undefined') ? MENUS_COOK : [];
+      const defaultList = (typeof DEFAULT_MENUS !== 'undefined') ? DEFAULT_MENUS : [];
       const map = new Map();
 
-      buyList.forEach(m => {
-        map.set(m.id, { ...m, mode: m.mode || ['buy'] });
-      });
-
-      cookList.forEach(m => {
-        if (map.has(m.id)) {
-          const item = map.get(m.id);
-          if (!item.mode.includes('cook')) item.mode.push('cook');
-          if (m.ingredients && m.ingredients.length) item.ingredients = m.ingredients;
-          if (m.steps && m.steps.length) item.steps = m.steps;
-        } else {
-          map.set(m.id, { ...m, mode: m.mode || ['cook'] });
-        }
-      });
+      // ถ้ารองรับไฟล์แบบแยก 2 ไฟล์
+      if (buyList.length > 0 || cookList.length > 0) {
+        buyList.forEach(m => map.set(m.id, { ...m, mode: m.mode || ['buy'] }));
+        cookList.forEach(m => {
+          if (map.has(m.id)) {
+            const item = map.get(m.id);
+            if (!item.mode.includes('cook')) item.mode.push('cook');
+            if (m.ingredients && m.ingredients.length) item.ingredients = m.ingredients;
+            if (m.steps && m.steps.length) item.steps = m.steps;
+          } else {
+            map.set(m.id, { ...m, mode: m.mode || ['cook'] });
+          }
+        });
+      } else if (defaultList.length > 0) {
+        // ถ้าใช้ไฟล์ menus.js เดิม
+        defaultList.forEach(m => map.set(m.id, { ...m }));
+      }
 
       return Array.from(map.values());
     }
 
     const BASE_MENUS = buildMasterMenus();
 
-    // State Management
-    let menus = JSON.parse(localStorage.getItem('krd_menus_v3')) || [...BASE_MENUS];
+    // แก้บั๊ก LocalStorage: ถ้าในเครื่องจำค่าว่างไว้ ให้บังคับดึงจาก BASE_MENUS ใหม่เสมอ
+    let storedMenus = null;
+    try {
+      storedMenus = JSON.parse(localStorage.getItem('krd_menus_v3'));
+    } catch(e) {}
+
+    let menus = (Array.isArray(storedMenus) && storedMenus.length > 0) 
+                ? storedMenus 
+                : [...BASE_MENUS];
+
+    // บันทึกค่าที่ถูกต้องลง LocalStorage ทันที
+    localStorage.setItem('krd_menus_v3', JSON.stringify(menus));
+
     let userState = JSON.parse(localStorage.getItem('krd_user_v3')) || {
       favorites: [],
       collections: {},
@@ -558,7 +573,7 @@
       const favOnly = document.getElementById('rand-fav-only')?.checked || false;
 
       return menus.filter(m => {
-        if (userState.blacklist.includes(m.id)) return false;
+        if (userState.blacklist && userState.blacklist.includes(m.id)) return false;
         if (currentMode !== 'all' && (!m.mode || !m.mode.includes(currentMode))) return false;
         if (favOnly && !userState.favorites.includes(m.id)) return false;
         if (!isNaN(budget) && budget > 0 && m.price > budget) return false;
@@ -584,7 +599,7 @@
     function updateAvailableCount() {
       const list = getFilteredMenus();
       document.getElementById('available-count').textContent = list.length;
-      document.getElementById('blacklist-count').textContent = userState.blacklist.length;
+      document.getElementById('blacklist-count').textContent = (userState.blacklist || []).length;
 
       const hasFilter = document.getElementById('filter-budget').value ||
                         document.getElementById('filter-mealtime').value !== 'all' ||
@@ -602,8 +617,10 @@
         b.classList.add('text-white');
       });
       const active = document.getElementById(`mode-${mode}`);
-      active.classList.add('bg-white', 'text-orange-600', 'shadow-sm');
-      active.classList.remove('text-white');
+      if (active) {
+        active.classList.add('bg-white', 'text-orange-600', 'shadow-sm');
+        active.classList.remove('text-white');
+      }
       applyGlobalFilters();
     }
 
@@ -707,9 +724,9 @@
           document.getElementById('slot-emoji').textContent = '🎉';
           document.getElementById('slot-display').innerHTML = `<p class="text-2xl font-bold text-orange-950">${winner.name}</p>`;
 
-          document.getElementById('res-category').textContent = winner.category;
+          document.getElementById('res-category').textContent = winner.category || 'เมนูแนะนำ';
           document.getElementById('res-title').textContent = winner.name;
-          document.getElementById('res-meta').textContent = `฿${winner.price} • ${winner.time} • ${winner.cal} kcal`;
+          document.getElementById('res-meta').textContent = `฿${winner.price || 50} • ${winner.time || '15 นาที'} • ${winner.cal || 450} kcal`;
           document.getElementById('random-result-card').classList.remove('hidden');
           btn.disabled = false;
         }
@@ -721,12 +738,12 @@
       if (sweets.length === 0) return;
       const pick = sweets[Math.floor(Math.random() * sweets.length)];
       const box = document.getElementById('pairing-result');
-      box.innerHTML = `<span>🧋 คู่กับ: <strong>${pick.name}</strong> (฿${pick.price})</span><button onclick="openMenuDetail(${pick.id})" class="underline font-semibold">ดูเมนู</button>`;
+      box.innerHTML = `<span>🧋 คู่กับ: <strong>${pick.name}</strong> (฿${pick.price})</span><button onclick="openMenuDetail(${pick.id})" class="underline font-semibold cursor-pointer">ดูเมนู</button>`;
       box.classList.remove('hidden');
     }
 
     function rollDeliveryApp() {
-      const apps = ['GrabFood 🟢', 'LINE MAN 💚', 'ShopeeFood 🟠', 'เดินออกไปซื้อหน้าร้าน 🚶‍♂️'];
+      const apps = ['GrabFood 🟢', 'LINE MAN 💚', 'ShopeeFood 🟠', 'Robinhood 💜', 'เดินออกไปซื้อหน้าร้าน 🚶‍♂️'];
       const pick = apps[Math.floor(Math.random() * apps.length)];
       const box = document.getElementById('delivery-result');
       box.innerHTML = `<span>🛵 แนะนำช่องทาง: <strong>${pick}</strong></span><a href="https://www.google.com/maps/search/${encodeURIComponent(currentRandomMenu.name + ' ฮาลาล ใกล้ฉัน')}" target="_blank" class="underline font-semibold">เปิดแผนที่</a>`;
@@ -768,8 +785,8 @@
           <p class="text-xs opacity-90">${messages[quizAnswers[1]] || 'ขอให้อร่อยกับมื้อนี้นะครับ'}</p>
           <p class="text-[11px] uppercase tracking-wider mt-2 bg-black/20 inline-block px-2 py-0.5 rounded">🏆 เมนูที่ใช่ที่สุดสำหรับคุณ</p>
           <h3 class="text-xl font-bold mt-1">${top3[0].name}</h3>
-          <p class="text-xs text-orange-100 mt-0.5">${top3[0].category} • ฿${top3[0].price} • ${top3[0].time}</p>
-          <button onclick="openMenuDetail(${top3[0].id})" class="mt-3 bg-white text-orange-600 font-bold text-xs px-4 py-2 rounded-xl shadow-xs">ดูสูตร & ค้นหาร้าน</button>
+          <p class="text-xs text-orange-100 mt-0.5">${top3[0].category || 'เมนูแนะนำ'} • ฿${top3[0].price} • ${top3[0].time || '15 นาที'}</p>
+          <button onclick="openMenuDetail(${top3[0].id})" class="mt-3 bg-white text-orange-600 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer">ดูสูตร & ค้นหาร้าน</button>
         </div>
         <div class="bg-white p-3.5 rounded-2xl border border-orange-100 space-y-2">
           <p class="text-xs font-bold text-gray-700">✨ ตัวเลือกสำรองที่เข้ากัน:</p>
@@ -777,7 +794,7 @@
             <div onclick="openMenuDetail(${m.id})" class="p-2.5 rounded-xl bg-orange-50/60 hover:bg-orange-100 flex items-center justify-between cursor-pointer">
               <div>
                 <p class="text-xs font-semibold text-gray-800">${m.name}</p>
-                <p class="text-[11px] text-gray-500">฿${m.price} • ${m.time}</p>
+                <p class="text-[11px] text-gray-500">฿${m.price} • ${m.time || '15 นาที'}</p>
               </div>
               <span class="text-orange-500 text-xs font-bold">ดู ›</span>
             </div>
@@ -816,10 +833,10 @@
             <div class="text-4xl">👑</div>
             <p class="text-xs text-orange-600 font-bold">ผู้ชนะเลิศมื้อนี้คือ...</p>
             <h3 class="text-xl font-bold text-gray-900">${win.name}</h3>
-            <p class="text-xs text-gray-500">${win.category} • ฿${win.price}</p>
+            <p class="text-xs text-gray-500">${win.category || 'เมนูแนะนำ'} • ฿${win.price}</p>
             <div class="flex justify-center gap-2 pt-2">
-              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-xl">ดูรายละเอียด</button>
-              <button onclick="initBattleMode('tournament')" class="bg-gray-100 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl">เล่นใหม่</button>
+              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">ดูรายละเอียด</button>
+              <button onclick="initBattleMode('tournament')" class="bg-gray-100 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">เล่นใหม่</button>
             </div>
           </div>`;
         return;
@@ -834,14 +851,14 @@
         <p class="text-xs font-semibold text-gray-600 mb-3">เลือกเมนูที่อยากกินมากกว่า! (เหลืออีก ${battlePool.length + battleRound.length} เมนู)</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button onclick="pickTournamentWinner(0)" class="p-4 rounded-2xl border-2 border-orange-200 hover:border-orange-500 bg-orange-50/40 text-left transition">
-            <span class="text-[10px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${m1.category}</span>
+            <span class="text-[10px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${m1.category || 'เมนูแนะนำ'}</span>
             <p class="font-bold text-sm text-gray-900 mt-1">${m1.name}</p>
-            <p class="text-xs text-gray-500 mt-0.5">฿${m1.price} • ${m1.time}</p>
+            <p class="text-xs text-gray-500 mt-0.5">฿${m1.price} • ${m1.time || '15 นาที'}</p>
           </button>
           <button onclick="pickTournamentWinner(1)" class="p-4 rounded-2xl border-2 border-orange-200 hover:border-orange-500 bg-orange-50/40 text-left transition">
-            <span class="text-[10px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${m2.category}</span>
+            <span class="text-[10px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded">${m2.category || 'เมนูแนะนำ'}</span>
             <p class="font-bold text-sm text-gray-900 mt-1">${m2.name}</p>
-            <p class="text-xs text-gray-500 mt-0.5">฿${m2.price} • ${m2.time}</p>
+            <p class="text-xs text-gray-500 mt-0.5">฿${m2.price} • ${m2.time || '15 นาที'}</p>
           </button>
         </div>`;
     }
@@ -862,8 +879,8 @@
             <p class="text-xs text-emerald-600 font-bold">มติเอกฉันท์! ทั้งคู่ยอมรับเมนูนี้</p>
             <h3 class="text-xl font-bold text-gray-900">${win.name}</h3>
             <div class="flex justify-center gap-2 pt-2">
-              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-xl">ดูรายละเอียด</button>
-              <button onclick="initBattleMode('passplay')" class="bg-gray-100 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl">สุ่มชุดใหม่</button>
+              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">ดูรายละเอียด</button>
+              <button onclick="initBattleMode('passplay')" class="bg-gray-100 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">สุ่มชุดใหม่</button>
             </div>
           </div>`;
         return;
@@ -879,7 +896,7 @@
                 <p class="text-xs font-bold text-gray-800">${m.name}</p>
                 <p class="text-[10px] text-gray-500">฿${m.price}</p>
               </div>
-              <button onclick="eliminatePassPlay(${i})" class="mt-2 w-full bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-semibold py-1 rounded-lg">❌ ตัดเมนูนี้</button>
+              <button onclick="eliminatePassPlay(${i})" class="mt-2 w-full bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-semibold py-1 rounded-lg cursor-pointer">❌ ตัดเมนูนี้</button>
             </div>
           `).join('')}
         </div>`;
@@ -929,17 +946,17 @@
     }
 
     function renderMenuCardHTML(m, extraBadge = '') {
-      const isFav = userState.favorites.includes(m.id);
+      const isFav = userState.favorites && userState.favorites.includes(m.id);
       return `
         <div onclick="openMenuDetail(${m.id})" class="bg-white p-3.5 rounded-2xl border border-orange-100 shadow-xs hover:border-orange-300 transition flex items-center justify-between gap-3 cursor-pointer">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-semibold bg-orange-50 text-orange-700 px-2 py-0.5 rounded">${m.category}</span>
+              <span class="text-[10px] font-semibold bg-orange-50 text-orange-700 px-2 py-0.5 rounded">${m.category || 'เมนูแนะนำ'}</span>
               ${(m.mode && m.mode.includes('cook')) ? '<span class="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">🍳 มีสูตร</span>' : ''}
               ${extraBadge}
             </div>
             <h4 class="text-sm font-bold text-gray-900 truncate mt-1">${m.name}</h4>
-            <p class="text-[11px] text-gray-500">฿${m.price} • ${m.time} • ${m.cal} kcal</p>
+            <p class="text-[11px] text-gray-500">฿${m.price} • ${m.time || '15 นาที'} • ${m.cal || 450} kcal</p>
           </div>
           <span class="text-lg shrink-0">${isFav ? '❤️' : '›'}</span>
         </div>`;
@@ -949,7 +966,7 @@
       const commonIngs = ['ไข่ไก่', 'ไก่', 'เนื้อวัว', 'กุ้ง', 'ปลา', 'กะทิ', 'พริกแกง', 'วุ้นเส้น', 'ข้าวสวย', 'มะเขือเทศ', 'หอมใหญ่', 'ใบกะเพรา', 'เต้าหู้', 'ปลากระป๋อง', 'มาม่า'];
       document.getElementById('fridge-ingredients-pool').innerHTML = commonIngs.map(ing => {
         const active = selectedFridgeIngs.includes(ing);
-        return `<button onclick="toggleFridgeIng('${ing}')" class="text-xs px-2.5 py-1 rounded-full border transition ${active ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-50 text-gray-700 border-gray-200'}">${ing}</button>`;
+        return `<button onclick="toggleFridgeIng('${ing}')" class="text-xs px-2.5 py-1 rounded-full border transition cursor-pointer ${active ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-50 text-gray-700 border-gray-200'}">${ing}</button>`;
       }).join('');
       renderFridgeResults();
     }
@@ -1020,7 +1037,7 @@
               <span class="bg-orange-100 text-orange-800 font-bold text-xs w-16 text-center py-1.5 rounded-xl shrink-0">${day}</span>
               ${m ? `<div onclick="openMenuDetail(${m.id})" class="cursor-pointer truncate"><p class="text-xs font-bold text-gray-900 truncate">${m.name}</p><p class="text-[10px] text-gray-500">฿${m.price} • ${m.category}</p></div>` : '<span class="text-xs text-gray-400">ยังไม่ได้เลือกเมนู</span>'}
             </div>
-            <button onclick="pickRandomForDay('${day}')" class="text-[11px] bg-orange-50 hover:bg-orange-100 text-orange-700 px-2.5 py-1.5 rounded-xl font-medium shrink-0">🎲 สุ่มใส่</button>
+            <button onclick="pickRandomForDay('${day}')" class="text-[11px] bg-orange-50 hover:bg-orange-100 text-orange-700 px-2.5 py-1.5 rounded-xl font-medium shrink-0 cursor-pointer">🎲 สุ่มใส่</button>
           </div>`;
       }).join('');
     }
@@ -1108,14 +1125,14 @@
       currentDetailMenu = m;
       servingMultiplier = 1;
 
-      document.getElementById('modal-cat').textContent = m.category;
+      document.getElementById('modal-cat').textContent = m.category || 'เมนูแนะนำ';
       document.getElementById('modal-title').textContent = m.name;
-      document.getElementById('modal-meta').textContent = `฿${m.price} • ${m.time} • ${m.cal} kcal`;
+      document.getElementById('modal-meta').textContent = `฿${m.price} • ${m.time || '15 นาที'} • ${m.cal || 450} kcal`;
       document.getElementById('modal-maps-link').href = `https://www.google.com/maps/search/${encodeURIComponent(m.name + ' ฮาลาล ใกล้ฉัน')}`;
 
       updateFavModalUI();
-      document.getElementById('modal-collection-select').value = userState.collections[m.id] || 'ของโปรดตลอดกาล';
-      document.getElementById('modal-note').value = userState.notes[m.id] || '';
+      document.getElementById('modal-collection-select').value = (userState.collections && userState.collections[m.id]) || 'ของโปรดตลอดกาล';
+      document.getElementById('modal-note').value = (userState.notes && userState.notes[m.id]) || '';
       renderStarsUI();
       renderRecipeDetails();
 
@@ -1128,7 +1145,7 @@
     }
 
     function updateFavModalUI() {
-      const isFav = userState.favorites.includes(currentDetailMenu.id);
+      const isFav = userState.favorites && userState.favorites.includes(currentDetailMenu.id);
       const btn = document.getElementById('modal-fav-btn');
       btn.textContent = isFav ? '❤️ อยู่ในเมนูโปรดแล้ว' : '🤍 บันทึกเมนูโปรด';
       btn.className = isFav ? 'px-3 py-1.5 rounded-xl font-semibold border bg-rose-500 text-white border-rose-500' : 'px-3 py-1.5 rounded-xl font-semibold border bg-white text-rose-600 border-rose-200';
@@ -1149,31 +1166,34 @@
     }
 
     function renderStarsUI() {
-      const rating = userState.ratings[currentDetailMenu.id] || 0;
+      const rating = (userState.ratings && userState.ratings[currentDetailMenu.id]) || 0;
       document.getElementById('modal-stars').innerHTML = [1, 2, 3, 4, 5].map(s =>
-        `<button onclick="setMenuRating(${s})" class="text-base ${s <= rating ? 'text-amber-400' : 'text-gray-300'}">★</button>`
+        `<button onclick="setMenuRating(${s})" class="text-base cursor-pointer ${s <= rating ? 'text-amber-400' : 'text-gray-300'}">★</button>`
       ).join('');
     }
 
     function setMenuRating(s) {
+      if (!userState.ratings) userState.ratings = {};
       userState.ratings[currentDetailMenu.id] = s;
       saveAll();
       renderStarsUI();
     }
 
     function saveMenuNote() {
+      if (!userState.notes) userState.notes = {};
       userState.notes[currentDetailMenu.id] = document.getElementById('modal-note').value;
       saveAll();
     }
 
     function markAteToday() {
-      userState.eatHistory.push({ id: currentDetailMenu.id, name: currentDetailMenu.name, category: currentDetailMenu.category, date: new Date().toLocaleDateString('th-TH') });
+      userState.eatHistory.push({ id: currentDetailMenu.id, name: currentDetailMenu.name, category: currentDetailMenu.category || '', date: new Date().toLocaleDateString('th-TH') });
       saveAll();
       alert(`บันทึกว่าวันนี้คุณกิน "${currentDetailMenu.name}" เรียบร้อยแล้ว! 🎉`);
     }
 
     function blacklistCurrentMenu() {
       if (confirm(`ต้องการซ่อน "${currentDetailMenu.name}" ไม่ให้สุ่มเจออีกใช่ไหม?`)) {
+        if (!userState.blacklist) userState.blacklist = [];
         userState.blacklist.push(currentDetailMenu.id);
         saveAll();
         closeDetailModal();
@@ -1214,7 +1234,7 @@
       document.getElementById('modal-substitutes').innerHTML = m.substitutes ? `💡 <strong>เคล็ดลับ/วัตถุดิบทดแทน:</strong> ${m.substitutes}` : '';
 
       document.getElementById('modal-steps').innerHTML = (m.steps || []).map(st => {
-        const linked = st.replace(/(\d+)\s*นาที/g, `<button onclick="startTimer($1)" class="bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded underline">⏱️ $1 นาที</button>`);
+        const linked = st.replace(/(\d+)\s*นาที/g, `<button onclick="startTimer($1)" class="bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded underline cursor-pointer">⏱️ $1 นาที</button>`);
         return `<li class="pl-1">${linked}</li>`;
       }).join('');
     }
@@ -1256,6 +1276,7 @@
       } else if (wakeLock) {
         wakeLock.release();
         wakeLock = null;
+        btn.textContent = '📱 กันจอดับ: ปิด';
         btn.classList.remove('bg-emerald-100', 'text-emerald-800');
       }
     }
@@ -1279,10 +1300,9 @@
       }
     }
 
-    // เริ่มต้นระบบ
+    // เริ่มต้นระบบทันที
     updateAvailableCount();
     renderBrowseList();
   </script>
 </body>
 </html>
-```
