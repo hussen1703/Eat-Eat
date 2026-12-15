@@ -451,47 +451,79 @@
   <script src="menus_cook.js"></script>
 
   <!-- ระบบการทำงานหลักของเว็บแอป -->
-  function buildMasterMenus() {
+  <script>
+    // รวมข้อมูลจาก 2 ไฟล์เข้าด้วยกันอย่างเป็นระบบ (รวมเป็น 160 เมนูที่มี 40 เมนูซ้ำกัน)
+    function buildMasterMenus() {
       const buyList = (typeof MENUS_BUY !== 'undefined') ? MENUS_BUY : [];
       const cookList = (typeof MENUS_COOK !== 'undefined') ? MENUS_COOK : [];
-      const defaultList = (typeof DEFAULT_MENUS !== 'undefined') ? DEFAULT_MENUS : [];
       const map = new Map();
 
-      // ถ้ารองรับไฟล์แบบแยก 2 ไฟล์
-      if (buyList.length > 0 || cookList.length > 0) {
-        buyList.forEach(m => map.set(m.id, { ...m, mode: m.mode || ['buy'] }));
-        cookList.forEach(m => {
-          if (map.has(m.id)) {
-            const item = map.get(m.id);
-            if (!item.mode.includes('cook')) item.mode.push('cook');
-            if (m.ingredients && m.ingredients.length) item.ingredients = m.ingredients;
-            if (m.steps && m.steps.length) item.steps = m.steps;
-          } else {
-            map.set(m.id, { ...m, mode: m.mode || ['cook'] });
-          }
-        });
-      } else if (defaultList.length > 0) {
-        // ถ้าใช้ไฟล์ menus.js เดิม
-        defaultList.forEach(m => map.set(m.id, { ...m }));
-      }
+      buyList.forEach(m => {
+        map.set(m.id, { ...m, mode: m.mode || ['buy'] });
+      });
+
+      cookList.forEach(m => {
+        if (map.has(m.id)) {
+          const item = map.get(m.id);
+          if (!item.mode.includes('cook')) item.mode.push('cook');
+          if (m.ingredients && m.ingredients.length) item.ingredients = m.ingredients;
+          if (m.steps && m.steps.length) item.steps = m.steps;
+        } else {
+          map.set(m.id, { ...m, mode: m.mode || ['cook'] });
+        }
+      });
 
       return Array.from(map.values());
     }
 
     const BASE_MENUS = buildMasterMenus();
 
-    // แก้บั๊ก LocalStorage: ถ้าในเครื่องจำค่าว่างไว้ ให้บังคับดึงจาก BASE_MENUS ใหม่เสมอ
-    let storedMenus = null;
-    try {
-      storedMenus = JSON.parse(localStorage.getItem('krd_menus_v3'));
-    } catch(e) {}
+    // State Management
+    let menus = JSON.parse(localStorage.getItem('krd_menus_v3')) || [...BASE_MENUS];
+    let userState = JSON.parse(localStorage.getItem('krd_user_v3')) || {
+      favorites: [],
+      collections: {},
+      ratings: {},
+      notes: {},
+      blacklist: [],
+      eatHistory: [],
+      weeklyPlan: { จันทร์: null, อังคาร: null, พุธ: null, พฤหัสบดี: null, ศุกร์: null, เสาร์: null, อาทิตย์: null },
+      shoppingList: []
+    };
 
-    let menus = (Array.isArray(storedMenus) && storedMenus.length > 0) 
-                ? storedMenus 
-                : [...BASE_MENUS];
+    let currentMode = 'all';
+    let selectedRandomTags = [];
+    let currentRandomMenu = null;
+    let currentDetailMenu = null;
+    let servingMultiplier = 1;
+    let browsePage = 1;
+    const ITEMS_PER_PAGE = 10;
+    let quizAnswers = { 1: null, 2: null, 3: null };
+    let selectedFridgeIngs = [];
+    let wakeLock = null;
+    let timerInterval = null;
 
-    // บันทึกค่าที่ถูกต้องลง LocalStorage ทันที
-    localStorage.setItem('krd_menus_v3', JSON.stringify(menus));
+    function saveAll() {
+      localStorage.setItem('krd_menus_v3', JSON.stringify(menus));
+      localStorage.setItem('krd_user_v3', JSON.stringify(userState));
+      updateAvailableCount();
+    }
+
+    // Audio Synthesizer
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 520, duration = 0.05) {
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
 
     // ระบบกรองอัจฉริยะ (แก้ไขให้กรองผ่าน 100%)
     function matchesTagFilter(m, tag) {
