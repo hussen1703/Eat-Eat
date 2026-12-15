@@ -41,7 +41,7 @@
 
       <!-- ช่องพิมพ์ค้นหาด่วนแบบ Real-time (พิมพ์แค่ "ไ" ก็กรองขึ้นมาทันที) -->
       <div class="mt-2.5 relative">
-        <input type="text" id="global-search-input" oninput="onInstantSearch(this.value)" placeholder="🔍 ค้นหาเมนู หรือวัตถุดิบ (พิมพ์แล้วกรองทันที)..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-white/20 text-white placeholder-orange-100 text-xs border border-white/30 focus:outline-none focus:bg-white focus:text-gray-800 focus:placeholder-gray-400 transition shadow-inner" />
+        <input type="text" id="global-search-input" oninput="onInstantSearch(this.value)" onkeydown="handleGlobalSearchKeydown(event)" placeholder="🔍 ค้นหาเมนู หรือวัตถุดิบ (พิมพ์แล้วกด Enter เพื่อดูรายการ)..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-white/20 text-white placeholder-orange-100 text-xs border border-white/30 focus:outline-none focus:bg-white focus:text-gray-800 focus:placeholder-gray-400 transition shadow-inner" />
         <span class="absolute left-3 top-2 text-white/70 text-xs">🔍</span>
         <button type="button" onclick="clearGlobalSearch()" id="btn-clear-global-search" class="hidden absolute right-2.5 top-2 text-white/70 hover:text-white text-xs cursor-pointer">✕</button>
 
@@ -621,6 +621,8 @@
     let currentMode = 'all';
     let selectedRandomTags = [];
     let currentRandomMenu = null;
+    let globalSearchPage = 0;
+    const GLOBAL_SEARCH_PAGE_SIZE = 10;
     let currentDetailMenu = null;
     let servingMultiplier = 1;
     let quizAnswers = { 1: null, 2: null, 3: null };
@@ -668,54 +670,86 @@
       window.open(`https://www.google.com/maps/search/${q}`, '_blank');
     }
 
-    // ฟังก์ชันค้นหาแบบพิมพ์สด (Instant Search)
-    function onInstantSearch(val) {
-      const clearBtn = document.getElementById('btn-clear-global-search');
+    // ค้นหาเมนู: เรียงตามชื่อภาษาไทย และแบ่งหน้าละ 10 รายการ
+    function getGlobalSearchMatches(query) {
+      const q = String(query || '').trim().toLocaleLowerCase('th');
+      if (!q) return [];
+      return getFilteredMenus().filter(m => {
+        const text = getMenuSearchText(m);
+        return text.includes(q);
+      }).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'th'));
+    }
+
+    function renderGlobalSearchResults(page = 0) {
+      const input = document.getElementById('global-search-input');
       const dropdown = document.getElementById('global-search-dropdown');
-      const q = val.trim().toLowerCase();
-
-      if (clearBtn) clearBtn.classList.toggle('hidden', !q);
-
-      applyGlobalFilters();
-
-      if (!dropdown) return;
-      if (!q) {
+      const clearBtn = document.getElementById('btn-clear-global-search');
+      if (!input || !dropdown) return;
+      const query = input.value.trim();
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+      if (!query) {
         dropdown.classList.add('hidden');
         dropdown.innerHTML = '';
+        globalSearchPage = 0;
         return;
       }
 
-      // กรองเมนูสดตามคำพิมพ์
-      const matched = menus.filter(m => {
-        const text = (m.name + ' ' + (m.category || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.ingredients || []).join(' ')).toLowerCase();
-        return text.includes(q);
-      });
+      const matched = getGlobalSearchMatches(query);
+      const totalPages = Math.max(1, Math.ceil(matched.length / GLOBAL_SEARCH_PAGE_SIZE));
+      globalSearchPage = Math.min(Math.max(0, page), totalPages - 1);
+      const start = globalSearchPage * GLOBAL_SEARCH_PAGE_SIZE;
+      const pageItems = matched.slice(start, start + GLOBAL_SEARCH_PAGE_SIZE);
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
-      if (matched.length === 0) {
-        dropdown.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">ไม่พบเมนูที่มีคำว่า "${val}"</p>`;
+      if (!matched.length) {
+        dropdown.innerHTML = `<p class="text-xs text-gray-400 text-center py-3">ไม่พบเมนูที่ตรงกับ “${escapeHtml(query)}” และตัวกรองปัจจุบัน</p>`;
       } else {
         dropdown.innerHTML = `
           <div class="px-2 py-1 text-[11px] font-semibold text-orange-600 border-b border-gray-100 flex justify-between">
             <span>พบ ${matched.length} เมนู</span>
-            <span class="text-gray-400">แตะเพื่อดูสูตร/ร้าน</span>
+            <span class="text-gray-400">เรียงตามชื่อ • หน้า ${globalSearchPage + 1}/${totalPages}</span>
           </div>
-          ${matched.slice(0, 15).map(m => `
-            <div onclick="openMenuDetail(${m.id}); document.getElementById('global-search-dropdown').classList.add('hidden');" class="p-2 rounded-xl hover:bg-orange-50 flex items-center justify-between cursor-pointer transition">
-              <div class="min-w-0 pr-2">
-                <p class="text-xs font-bold text-gray-800 truncate">${m.name}</p>
-                <p class="text-[10px] text-gray-400">${m.category} • ฿${m.price} • ${m.time || '15 นาที'}</p>
-              </div>
+          ${pageItems.map(m => `
+            <button type="button" onclick="openMenuDetail(${Number(m.id)}); document.getElementById('global-search-dropdown').classList.add('hidden');" class="w-full text-left p-2 rounded-xl hover:bg-orange-50 flex items-center justify-between cursor-pointer transition">
+              <span class="min-w-0 pr-2">
+                <span class="block text-xs font-bold text-gray-800">${escapeHtml(m.name)}</span>
+                <span class="block text-[10px] text-gray-400">${escapeHtml(m.category || 'เมนูอาหาร')} • ฿${Number(m.price) || 0} • ${escapeHtml(m.time || 'ไม่ระบุเวลา')}</span>
+              </span>
               <span class="text-orange-500 text-xs font-bold shrink-0">ดู ›</span>
-            </div>
+            </button>
           `).join('')}
+          ${totalPages > 1 ? `
+            <div class="flex items-center justify-between gap-2 border-t border-gray-100 pt-2 mt-1 px-1">
+              <button type="button" onclick="changeGlobalSearchPage(-1)" ${globalSearchPage === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-orange-200 text-orange-700 disabled:opacity-30">ก่อนหน้า</button>
+              <span class="text-[11px] text-gray-500">${start + 1}-${Math.min(start + GLOBAL_SEARCH_PAGE_SIZE, matched.length)} จาก ${matched.length}</span>
+              <button type="button" onclick="changeGlobalSearchPage(1)" ${globalSearchPage >= totalPages - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-orange-200 text-orange-700 disabled:opacity-30">หน้าถัดไป</button>
+            </div>` : ''}
         `;
       }
       dropdown.classList.remove('hidden');
     }
 
+    function onInstantSearch(val) {
+      globalSearchPage = 0;
+      applyGlobalFilters();
+      renderGlobalSearchResults(0);
+    }
+
+    function handleGlobalSearchKeydown(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        renderGlobalSearchResults(0);
+      }
+    }
+
+    function changeGlobalSearchPage(direction) {
+      renderGlobalSearchResults(globalSearchPage + Number(direction || 0));
+    }
+
     function clearGlobalSearch() {
       const input = document.getElementById('global-search-input');
       if (input) input.value = '';
+      globalSearchPage = 0;
       const clearBtn = document.getElementById('btn-clear-global-search');
       if (clearBtn) clearBtn.classList.add('hidden');
       const dropdown = document.getElementById('global-search-dropdown');
@@ -760,73 +794,84 @@
       return tags.includes(tag) || cat.includes(tag);
     }
 
-    // ฟังก์ชันตรวจว่ามี "เนื้อวัว" จริงหรือไม่ (แยกออกจาก เนื้อไก่/เนื้อปลา/เนื้อเนียน ฯลฯ)
-    function hasRealBeef(text) {
-      const cleaned = text
-        .replace(/เนื้อไก่|เนื้ออกไก่|เนื้อสะโพก|เนื้อน่อง|เนื้อปลา|เนื้อทูน่า|เนื้อปู|เนื้อกุ้ง|เนื้อเป็ด|เนื้อหอย|เนื้อปลาหมึก|เนื้อเนียน|เนื้อนุ่ม|เนื้อแน่น|เนื้อสัตว์|เนื้อใน|เนื้อสัมผัส|เนื้อแท้|เนื้อเยื่อ|เนื้อมะพร้าว|เนื้อมะม่วง|เนื้อทุเรียน|เนื้อส้ม|เนื้อแตง/g, '');
-      return /เนื้อวัว|หางวัว|ริบอาย|วากิว|เนื้อตุ๋น|เนื้อย่าง|เนื้อเปื่อย|เนื้อสด|เนื้อสไลซ์|เนื้อสับ|เนื้อติดมัน|เนื้อแดดเดียว|เนื้อเค็ม|กะเพราเนื้อ|มะตะบะเนื้อ|พะแนงเนื้อ|น้ำตกเนื้อ|ก๋วยเตี๋ยวเนื้อ|ก๋วยเตี๋ยวเรือเนื้อ|สเต๊กเนื้อ|เบอร์เกอร์เนื้อ|ข้าวหมกเนื้อ|ซุปเนื้อ|ต้มแซ่บเนื้อ|ลาบเนื้อ/.test(cleaned);
+    // รวมเฉพาะชื่อเมนูและวัตถุดิบหลักสำหรับตรวจประเภทอาหาร
+    // ไม่ใช้คำในขั้นตอนทำอาหาร/คำแนะนำทดแทน เพราะอาจทำให้จัดประเภทผิด
+    function getMenuSearchText(m) {
+      return [m?.name || '', m?.category || '', ...(Array.isArray(m?.tags) ? m.tags : []), ...(Array.isArray(m?.ingredients) ? m.ingredients : [])]
+        .join(' ').toLocaleLowerCase('th').replace(/\s+/g, ' ').trim();
+    }
+
+    function getMenuCoreText(m) {
+      return [m?.name || '', ...(Array.isArray(m?.ingredients) ? m.ingredients : [])]
+        .join(' ').toLocaleLowerCase('th').replace(/\s+/g, ' ').trim();
+    }
+
+    // ตรวจเนื้อวัวแบบ whitelist: ต้องมีหลักฐานว่าเป็นวัวจริง
+    // ตัดคำที่เป็นเนื้อสัตว์ชนิดอื่น/คำบรรยายเนื้อสัมผัสออกก่อน
+    function hasRealBeef(menuOrText) {
+      const raw = typeof menuOrText === 'string' ? menuOrText.toLocaleLowerCase('th') : getMenuCoreText(menuOrText);
+      const clean = raw.replace(/เนื้อ\s*(?:ไก่|อกไก่|สะโพกไก่|น่องไก่|เป็ด|ปลา|ทูน่า|ปู|กุ้ง|หอย|ปลาหมึก)|เนื้อน่อง(?!วัว)|เนื้อเนียน|เนื้อนุ่ม|เนื้อแน่น|เนื้อสัมผัส|เนื้อมะพร้าว|เนื้อมะม่วง|เนื้อทุเรียน|เนื้อส้ม|เนื้อแตง/g, ' ');
+      return /เนื้อ\s*วัว|หางวัว|ริบอาย|วากิว|เนื้อเปื่อย|เนื้อตุ๋น|เนื้อย่าง|เนื้อสไลซ์|เนื้อสับ|เนื้อติดมัน|เนื้อแดดเดียว|เนื้อเค็ม|กะเพราเนื้อ|มะตะบะเนื้อ|พะแนงเนื้อ|น้ำตกเนื้อ|เนื้อน้ำตก|ก๋วยเตี๋ยวเนื้อ|ก๋วยเตี๋ยวเรือเนื้อ|สเต๊กเนื้อ|เบอร์เกอร์เนื้อ|ข้าวหมกเนื้อ|ซุปเนื้อ|ต้มแซ่บเนื้อ|ลาบเนื้อ/.test(clean);
+    }
+
+    function hasChicken(m) {
+      const text = getMenuCoreText(m).replace(/ไข่ไก่/g, ' ');
+      return /ไก่/.test(text);
+    }
+
+    function hasShrimp(m) {
+      return /กุ้ง/.test(getMenuCoreText(m));
+    }
+
+    function hasFish(m) {
+      // ยกเว้นคำว่า "น้ำปลา" ซึ่งเป็นเครื่องปรุง ไม่ใช่เนื้อปลา
+      return /ทูน่า|ปลากระป๋อง|ปลากะพง|ปลากระบอก|ปลากรอบ|ปลาฉิ้งฉ้าง|ปลา\w*/.test(getMenuCoreText(m).replace(/น้ำปลา/g, ' '));
+    }
+
+    function hasSeafood(m) {
+      // ตรวจชื่อเมนูและวัตถุดิบเท่านั้น และยกเว้น "น้ำปลา" โดยเจตนา
+      const text = getMenuCoreText(m).replace(/น้ำปลา/g, ' ');
+      return /กุ้ง|ทูน่า|ปลา\w*|ปู|หอย|ปลาหมึก|ทะเล|ซีฟู้ด|ซีฟูด|กะปิ/.test(text);
     }
 
     function matchesIngredientLock(m, lockIng) {
       if (!lockIng) return true;
-      const raw = (m.name + ' ' + (m.category || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.ingredients || []).join(' ')).toLowerCase();
-      if (lockIng === 'ไก่') {
-        return raw.replace(/ไข่ไก่/g, '').includes('ไก่');
-      }
-      if (lockIng === 'เนื้อ') {
-        return hasRealBeef(raw);
-      }
-      if (lockIng === 'กุ้ง') {
-        return raw.includes('กุ้ง');
-      }
-      if (lockIng === 'ปลา') {
-        const clean = raw.replace(/น้ำปลา|ปลาหมึก/g, '');
-        return clean.includes('ปลา') || clean.includes('ทูน่า');
-      }
-      if (lockIng === 'ไข่') {
-        return raw.replace(/ไข่มุก/g, '').includes('ไข่');
-      }
-      if (lockIng === 'กะทิ') {
-        return raw.includes('กะทิ');
-      }
-      return raw.includes(lockIng.toLowerCase());
+      if (lockIng === 'ไก่') return hasChicken(m);
+      if (lockIng === 'เนื้อ') return hasRealBeef(m);
+      if (lockIng === 'กุ้ง') return hasShrimp(m);
+      if (lockIng === 'ปลา') return hasFish(m);
+      const raw = getMenuSearchText(m).replace(/น้ำปลา/g, ' ');
+      if (lockIng === 'ไข่') return /ไข่(?!มุก)/.test(raw);
+      if (lockIng === 'กะทิ') return /กะทิ/.test(raw);
+      return raw.includes(String(lockIng).toLocaleLowerCase('th'));
     }
 
     function getFilteredMenus() {
-      const budget = parseFloat(document.getElementById('filter-budget').value);
-      const mealTime = document.getElementById('filter-mealtime').value;
+      const budget = parseFloat(document.getElementById('filter-budget')?.value);
+      const mealTime = document.getElementById('filter-mealtime')?.value || 'all';
       const allergies = Array.from(document.querySelectorAll('.allergy-cb:checked')).map(cb => cb.value);
       const lockIng = document.getElementById('rand-lock-ing')?.value || '';
       const favOnly = document.getElementById('rand-fav-only')?.checked || false;
-      const searchQ = (document.getElementById('global-search-input')?.value || '').trim().toLowerCase();
+      const searchQ = (document.getElementById('global-search-input')?.value || '').trim().toLocaleLowerCase('th');
 
       return menus.filter(m => {
+        if (!m || typeof m !== 'object') return false;
         if (userState.blacklist && userState.blacklist.includes(m.id)) return false;
-        if (currentMode !== 'all' && (!m.mode || !m.mode.includes(currentMode))) return false;
+        if (currentMode !== 'all' && (!Array.isArray(m.mode) || !m.mode.includes(currentMode))) return false;
         if (favOnly && !userState.favorites.includes(m.id)) return false;
-        if (!isNaN(budget) && budget > 0 && m.price > budget) return false;
-        if (mealTime !== 'all' && m.mealTimes && !m.mealTimes.includes(mealTime)) return false;
+        if (!isNaN(budget) && budget > 0 && Number(m.price || 0) > budget) return false;
+        if (mealTime !== 'all' && Array.isArray(m.mealTimes) && !m.mealTimes.includes(mealTime)) return false;
 
-        const textAll = (m.name + ' ' + (m.category || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.ingredients || []).join(' ')).toLowerCase();
-        
-        // กรองแบบพิมพ์สด (Real-time Filter)
-        if (searchQ && !textAll.includes(searchQ)) return false;
+        const searchText = getMenuSearchText(m);
+        if (searchQ && !searchText.includes(searchQ)) return false;
 
         if (allergies.includes('no-spicy') && (m.tags || []).includes('เผ็ด')) return false;
-        if (allergies.includes('no-seafood')) {
-          const seafoodClean = textAll.replace(/น้ำปลา/g, '');
-          if (/กุ้ง|ปลาหมึก|ปู|หอย|ทะเล|ปลา|ทูน่า|กะปิ/.test(seafoodClean)) return false;
-        }
-        if (allergies.includes('no-beef') && hasRealBeef(textAll)) return false;
-        if (allergies.includes('no-nuts') && /ถั่ว|เม็ดมะม่วง/.test(textAll)) return false;
-
+        if (allergies.includes('no-seafood') && hasSeafood(m)) return false;
+        if (allergies.includes('no-beef') && hasRealBeef(m)) return false;
+        if (allergies.includes('no-nuts') && /ถั่ว|เม็ดมะม่วง/.test(searchText)) return false;
         if (lockIng && !matchesIngredientLock(m, lockIng)) return false;
 
-        if (selectedRandomTags.length > 0) {
-          const matchAllSelected = selectedRandomTags.every(t => matchesTagFilter(m, t));
-          if (!matchAllSelected) return false;
-        }
-
+        if (selectedRandomTags.length > 0 && !selectedRandomTags.every(t => matchesTagFilter(m, t))) return false;
         return true;
       });
     }
@@ -892,23 +937,38 @@
       applyGlobalFilters();
     }
 
+    function resetRandomSlot() {
+      currentRandomMenu = null;
+      const emoji = document.getElementById('slot-emoji');
+      const display = document.getElementById('slot-display');
+      const result = document.getElementById('random-result-card');
+      const pairing = document.getElementById('pairing-result');
+      if (emoji) emoji.textContent = '🎰';
+      if (display) display.innerHTML = '<p class="text-xl sm:text-2xl font-bold text-orange-900">พร้อมแล้วกดปุ่มสุ่มเลย!</p>';
+      if (result) result.classList.add('hidden');
+      if (pairing) pairing.classList.add('hidden');
+    }
+
     function applyGlobalFilters() {
       updateAvailableCount();
       if (currentRandomMenu) {
-        const filtered = getFilteredMenus();
-        if (!filtered.some(m => m.id === currentRandomMenu.id)) {
-          currentRandomMenu = null;
-          document.getElementById('slot-emoji').textContent = '🎰';
-          document.getElementById('slot-display').innerHTML = '<p class="text-xl sm:text-2xl font-bold text-orange-900">พร้อมแล้วกดปุ่มสุ่มเลย!</p>';
-          document.getElementById('random-result-card').classList.add('hidden');
-          document.getElementById('pairing-result').classList.add('hidden');
+        const validMenu = getFilteredMenus().find(m => m.id === currentRandomMenu.id);
+        if (!validMenu) {
+          resetRandomSlot();
+        } else {
+          // อัปเดต object หลังแก้ไขเมนู เพื่อไม่ให้การ์ดสุ่มแสดงข้อมูลเก่าค้างอยู่
+          currentRandomMenu = validMenu;
+          const title = document.getElementById('res-title');
+          const slot = document.getElementById('slot-display');
+          const meta = document.getElementById('res-meta');
+          if (title) title.textContent = validMenu.name;
+          if (slot) slot.innerHTML = `<p class="text-2xl font-bold text-orange-950">${validMenu.name}</p>`;
+          if (meta) meta.textContent = `฿${validMenu.price} • ${validMenu.time || ''} • ${validMenu.cal || 0} kcal`;
         }
       }
       renderFridgeResults();
       const battleView = document.getElementById('view-battle');
-      if (battleView && !battleView.classList.contains('hidden')) {
-        initBattleMode(currentBattleType);
-      }
+      if (battleView && !battleView.classList.contains('hidden')) initBattleMode(currentBattleType);
     }
 
     function clearAllTags() {
@@ -971,7 +1031,9 @@
         ticks++;
         if (ticks >= 18) {
           clearInterval(interval);
-          const winner = pool[Math.floor(Math.random() * pool.length)];
+          const latestPool = getFilteredMenus();
+          if (!latestPool.length) { resetRandomSlot(); btn.disabled = false; return; }
+          const winner = latestPool[Math.floor(Math.random() * latestPool.length)];
           currentRandomMenu = winner;
           playBeep(780, 0.15);
           document.getElementById('slot-emoji').textContent = '🎉';
