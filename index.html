@@ -14,7 +14,7 @@
     .animate-pop { animation: popIn 0.25s ease-out forwards; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20">
+<body class="min-h-screen flex flex-col pb-24">
 
   <!-- Top Header -->
   <header class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white shadow-md sticky top-0 z-30">
@@ -92,17 +92,6 @@
       </div>
     </div>
   </header>
-
-  <!-- Navigation Tabs (ปรับสมดุล + เปลี่ยนเป็น ตู้เย็นของฉัน) -->
-  <nav class="bg-white border-b border-orange-100 sticky top-[95px] z-20 shadow-sm">
-    <div class="max-w-2xl mx-auto flex overflow-x-auto no-scrollbar text-xs font-medium">
-      <button onclick="switchTab('random')" id="tab-random" class="tab-btn flex-1 min-w-[70px] sm:min-w-[80px] py-2.5 text-center border-b-2 border-orange-500 text-orange-600 font-semibold cursor-pointer">🎲 สุ่มเมนู</button>
-      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 min-w-[70px] sm:min-w-[80px] py-2.5 text-center border-b-2 border-transparent text-gray-500 hover:text-orange-500 cursor-pointer">🔮 ทายใจ</button>
-      <button onclick="switchTab('battle')" id="tab-battle" class="tab-btn flex-1 min-w-[70px] sm:min-w-[80px] py-2.5 text-center border-b-2 border-transparent text-gray-500 hover:text-orange-500 cursor-pointer">⚔️ ตัดช้อยส์</button>
-      <button onclick="switchTab('browse')" id="tab-browse" class="tab-btn flex-1 min-w-[85px] sm:min-w-[95px] py-2.5 text-center border-b-2 border-transparent text-gray-500 hover:text-orange-500 cursor-pointer">🧊 ตู้เย็นของฉัน</button>
-      <button onclick="switchTab('personal')" id="tab-personal" class="tab-btn flex-1 min-w-[70px] sm:min-w-[80px] py-2.5 text-center border-b-2 border-transparent text-gray-500 hover:text-orange-500 cursor-pointer">❤️ ของฉัน</button>
-    </div>
-  </nav>
 
   <!-- Main Content (ปรับความสมดุลบนจอมือถือ & ไอแพด max-w-2xl) -->
   <main class="max-w-2xl w-full mx-auto px-4 sm:px-6 pt-4 flex-1">
@@ -341,6 +330,32 @@
     </section>
 
   </main>
+
+  <!-- Bottom Navigation Bar (ปรับสมดุล + เปลี่ยนเป็น ตู้เย็นของฉัน) -->
+  <nav class="fixed bottom-3 left-0 right-0 z-30 px-4 sm:px-6 pointer-events-none">
+    <div class="max-w-2xl mx-auto bg-white/95 backdrop-blur-md border border-orange-100 rounded-3xl shadow-lg p-1.5 grid grid-cols-5 gap-1 text-[10px] sm:text-[11px] font-medium pointer-events-auto">
+      <button onclick="switchTab('random')" id="tab-random" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-orange-50 text-orange-600 font-semibold transition cursor-pointer">
+        <span class="text-xl leading-none mb-1">🎲</span>
+        <span class="truncate max-w-full">สุ่มเมนู</span>
+      </button>
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-gray-500 hover:text-orange-500 transition cursor-pointer">
+        <span class="text-xl leading-none mb-1">🔮</span>
+        <span class="truncate max-w-full">ทายใจ</span>
+      </button>
+      <button onclick="switchTab('battle')" id="tab-battle" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-gray-500 hover:text-orange-500 transition cursor-pointer">
+        <span class="text-xl leading-none mb-1">⚔️</span>
+        <span class="truncate max-w-full">ตัดช้อยส์</span>
+      </button>
+      <button onclick="switchTab('browse')" id="tab-browse" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-gray-500 hover:text-orange-500 transition cursor-pointer">
+        <span class="text-xl leading-none mb-1">🧊</span>
+        <span class="truncate max-w-full">ตู้เย็นของฉัน</span>
+      </button>
+      <button onclick="switchTab('personal')" id="tab-personal" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-gray-500 hover:text-orange-500 transition cursor-pointer">
+        <span class="text-xl leading-none mb-1">❤️</span>
+        <span class="truncate max-w-full">ของฉัน</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- MENU DETAIL MODAL -->
   <div id="detail-modal" class="hidden fixed inset-0 bg-black/60 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-xs">
@@ -752,13 +767,13 @@
       ['random', 'quiz', 'battle', 'browse', 'personal'].forEach(t => {
         document.getElementById(`view-${t}`).classList.add('hidden');
         const btn = document.getElementById(`tab-${t}`);
-        btn.classList.remove('border-orange-500', 'text-orange-600', 'font-semibold');
-        btn.classList.add('border-transparent', 'text-gray-500');
+        btn.classList.remove('bg-orange-50', 'text-orange-600', 'font-semibold');
+        btn.classList.add('text-gray-500');
       });
       document.getElementById(`view-${tab}`).classList.remove('hidden');
       const activeBtn = document.getElementById(`tab-${tab}`);
-      activeBtn.classList.add('border-orange-500', 'text-orange-600', 'font-semibold');
-      activeBtn.classList.remove('border-transparent', 'text-gray-500');
+      activeBtn.classList.add('bg-orange-50', 'text-orange-600', 'font-semibold');
+      activeBtn.classList.remove('text-gray-500');
 
       if (tab === 'battle') initBattleMode('tournament');
       if (tab === 'browse') { initFridgePool(); renderFridgeResults(); }
