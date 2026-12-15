@@ -93,7 +93,7 @@ const MENUS_BUY = [
   { id: 88, name: "ยำปูม้าสดพริกสดมะนาวแท้", category: "ยำและคลีน", mode: ["buy"], tags: ["เผ็ด", "คลีน"], moods: ["stressed", "hot"], price: 120, time: "10 นาที", cal: 310, mealTimes: ["lunch", "dinner"] },
   { id: 89, name: "ปูผัดผงกะหรี่ราดข้าว", category: "อาหารจานเดียว", mode: ["buy"], tags: ["ไม่เผ็ด", "ยอดฮิต"], moods: ["happy"], price: 95, time: "10 นาที", cal: 620, mealTimes: ["lunch", "dinner"] },
   { id: 90, name: "แกงส้มชะอมไข่ปลากะพงทอด", category: "อาหารใต้", mode: ["buy"], tags: ["อาหารใต้", "เผ็ด"], moods: ["stressed"], price: 85, time: "10 นาที", cal: 480, mealTimes: ["lunch", "dinner"] },
-  { id: 91, name: "เกาเหลาเลือดแปรรูปเนื้อเปื่อย", category: "เมนูเส้น", mode: ["buy"], tags: ["เมนูเส้น", "ไม่เผ็ด"], moods: ["hungry"], price: 65, time: "5 นาที", cal: 430, mealTimes: ["lunch", "dinner"] },
+  { id: 91, name: "เกาเหลาเนื้อเปื่อยลูกชิ้นเนื้อ", category: "เมนูเส้น", mode: ["buy"], tags: ["เมนูเส้น", "ไม่เผ็ด"], moods: ["hungry"], price: 65, time: "5 นาที", cal: 430, mealTimes: ["lunch", "dinner"] },
   { id: 92, name: "ข้าวผัดมันกุ้งเสวย", category: "อาหารจานเดียว", mode: ["buy"], tags: ["ยอดฮิต", "ไม่เผ็ด"], moods: ["happy"], price: 85, time: "10 นาที", cal: 610, mealTimes: ["lunch", "dinner"] },
   { id: 93, name: "ไก่ห่อใบเตยทอดหอม", category: "อาหารจานเดียว", mode: ["buy"], tags: ["ไม่เผ็ด"], moods: ["happy"], price: 70, time: "10 นาที", cal: 490, mealTimes: ["lunch", "dinner"] },
   { id: 94, name: "ทอดมันปลากรายฮาลาลแท้", category: "อาหารจานเดียว", mode: ["buy"], tags: ["ไม่เผ็ด"], moods: ["normal"], price: 50, time: "5 นาที", cal: 380, mealTimes: ["lunch", "dinner"] },
