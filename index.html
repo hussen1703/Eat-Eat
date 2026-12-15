@@ -25,7 +25,6 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h1 class="text-base sm:text-lg font-bold leading-tight">วันนี้กินอะไรดี?</h1>
-              <span class="bg-emerald-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full border border-emerald-300">HALAL 100%</span>
             </div>
             <p class="text-[11px] text-orange-100"></p>
           </div>
@@ -34,8 +33,8 @@
           <button onclick="toggleContextDrawer()" id="btn-context-filter" class="bg-white/20 hover:bg-white/30 text-white text-xs font-medium px-2.5 py-1.5 rounded-full backdrop-blur-sm transition flex items-center gap-1 cursor-pointer">
             ⚙️ กรอง <span id="active-filter-badge" class="hidden bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">!</span>
           </button>
-          <button onclick="openImportModal()" class="bg-white text-orange-600 hover:bg-orange-50 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm transition cursor-pointer">
-            ➕ เพิ่ม/ซิงก์
+          <button onclick="openAddMenuModal()" class="bg-white text-orange-600 hover:bg-orange-50 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm transition cursor-pointer">
+            ➕ เพิ่มเมนูใหม่
           </button>
         </div>
       </div>
@@ -363,7 +362,7 @@
       <div class="p-4 border-b border-gray-100 flex items-start justify-between gap-2 bg-orange-50/50">
         <div>
           <div class="flex items-center gap-1.5 flex-wrap">
-          <span id="modal-cat" class="bg-orange-100 text-orange-700 text-[10px] font-semibold px-2 py-0.5 rounded-md">หมวดหมู่</span>
+            <span id="modal-cat" class="bg-orange-100 text-orange-700 text-[10px] font-semibold px-2 py-0.5 rounded-md">หมวดหมู่</span>
           </div>
           <h2 id="modal-title" class="text-lg font-bold text-gray-900 mt-1">ชื่อเมนู</h2>
           <p id="modal-meta" class="text-xs text-gray-500">฿50 • 15 นาที • 500 kcal</p>
@@ -434,23 +433,110 @@
     </div>
   </div>
 
-  <!-- IMPORT / EXPORT / GITHUB SYNC MODAL -->
-  <div id="import-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
-    <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto animate-pop">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-gray-900">📥 จัดการข้อมูลเมนู</h2>
-        <button onclick="closeImportModal()" class="w-8 h-8 rounded-full bg-gray-100 font-bold text-gray-600 cursor-pointer">✕</button>
+  <!-- ADD NEW MENU MODAL -->
+  <div id="add-menu-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto animate-pop">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-gray-900">➕ เพิ่มเมนูใหม่</h2>
+          <p id="add-menu-step-label" class="text-[11px] text-orange-600 font-medium">ขั้นที่ 1: ข้อมูลเมนูและเลือกว่าจะไปใน ซื้อ หรือ ทำเอง</p>
+        </div>
+        <button type="button" onclick="closeAddMenuModal()" aria-label="ปิดหน้าต่างเพิ่มเมนู" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold text-gray-600 cursor-pointer">✕</button>
       </div>
-      <div class="space-y-2 text-xs">
-        <p class="text-gray-600">ระบบแยกข้อมูลเมนู 2 ไฟล์เป็นระเบียบเรียบร้อยแล้ว:</p>
-        <ul class="list-disc list-inside text-gray-500 space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-100">
-          <li><strong>menus_buy.js</strong> (100 เมนูซื้อกิน)</li>
-          <li><strong>menus_cook.js</strong> (100 เมนูทำเองง่ายๆ)</li>
-        </ul>
+
+      <div id="add-menu-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl px-3 py-2"></div>
+
+      <!-- STEP 1: ข้อมูลพื้นฐาน & เลือก ซื้อกิน / ทำเอง -->
+      <div id="add-menu-step1" class="space-y-3 text-xs">
+        <div>
+          <label for="new-menu-name" class="block font-semibold text-gray-700 mb-1">🍽️ ชื่อเมนู <span class="text-red-500">*</span></label>
+          <input type="text" id="new-menu-name" placeholder="เช่น ข้าวผัดกะเพราเนื้อไข่ดาว" class="w-full border border-orange-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">📌 เมนูนี้จะไปอยู่ในหมวดไหน?</label>
+          <div class="bg-orange-50/80 p-1 rounded-xl grid grid-cols-3 gap-1 font-medium border border-orange-200/60">
+            <button type="button" onclick="setNewMenuMode('buy')" id="newmode-buy" class="newmode-btn py-2 rounded-lg bg-orange-500 text-white shadow-sm font-semibold transition cursor-pointer">🛵 ซื้อกิน</button>
+            <button type="button" onclick="setNewMenuMode('cook')" id="newmode-cook" class="newmode-btn py-2 rounded-lg text-gray-700 hover:bg-orange-100 transition cursor-pointer">🍳 ทำเอง</button>
+            <button type="button" onclick="setNewMenuMode('both')" id="newmode-both" class="newmode-btn py-2 rounded-lg text-gray-700 hover:bg-orange-100 transition cursor-pointer">✨ ทั้งสองแบบ</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="new-menu-price" class="block font-semibold text-gray-700 mb-1">💰 ราคา (บาท)</label>
+            <input type="number" id="new-menu-price" value="50" min="0" class="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-orange-500">
+          </div>
+          <div>
+            <label for="new-menu-time" class="block font-semibold text-gray-700 mb-1">⏱️ เวลา (นาที)</label>
+            <input type="number" id="new-menu-time" value="15" min="1" class="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-orange-500">
+          </div>
+          <div>
+            <label for="new-menu-cal" class="block font-semibold text-gray-700 mb-1">🔥 แคลอรี</label>
+            <input type="number" id="new-menu-cal" value="450" min="0" class="w-full border border-gray-200 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-orange-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1.5">🏷️ เลือกแนวที่อยากกิน (คลิกเลือกได้หลายข้อ)</label>
+          <div class="flex flex-wrap gap-1.5" id="new-menu-tags">
+            <button type="button" onclick="toggleNewMenuTag(this, 'อาหารใต้')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">🌶️ อาหารใต้</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'ของหวาน')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">🍨 ของหวาน/เครื่องดื่ม</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'จานด่วน')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">⚡ จานด่วน</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'เมนูเส้น')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">🍜 เมนูเส้น</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'คลีน')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">🥗 คลีน/สุขภาพ</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'ไม่เผ็ด')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">😌 ไม่เผ็ด</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'เผ็ด')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">🔥 เผ็ดแซ่บ</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'ประหยัด')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">💸 ประหยัด/สิ้นเดือน</button>
+            <button type="button" onclick="toggleNewMenuTag(this, 'ยอดฮิต')" class="newtag-btn text-[11px] px-2.5 py-1 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700 transition cursor-pointer">⭐ ยอดฮิต</button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="btn-step1-action" onclick="handleAddMenuStep1()" class="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer">
+            💾 บันทึกเมนูลงรายการซื้อกิน
+          </button>
+        </div>
       </div>
-      <div class="border-t border-gray-100 pt-3 flex items-center justify-between text-[11px]">
-        <button onclick="exportBackupJson()" class="text-blue-600 font-medium underline cursor-pointer">💾 ดาวน์โหลดไฟล์สำรอง (.json)</button>
-        <button onclick="resetDefaultData()" class="text-red-500 underline cursor-pointer">⚠️ รีเซ็ตกลับเป็นค่าเริ่มต้น</button>
+
+      <!-- STEP 2: วัตถุดิบ & วิธีทำแต่ละสเต็ป (สำหรับเมนูทำเอง) -->
+      <div id="add-menu-step2" class="hidden space-y-3 text-xs">
+        <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-gray-900" id="step2-menu-preview">ชื่อเมนู</p>
+            <p class="text-[11px] text-orange-700" id="step2-mode-preview">🍳 ทำเอง</p>
+          </div>
+          <button type="button" onclick="goToAddMenuStep(1)" class="text-[11px] text-orange-600 underline font-semibold cursor-pointer">แก้ไขข้อมูล</button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="font-semibold text-gray-700">🥕 วัตถุดิบที่ใช้</label>
+            <button type="button" onclick="addIngredientRow()" class="text-[11px] bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">+ เพิ่มวัตถุดิบ</button>
+          </div>
+          <div id="new-menu-ingredients-list" class="space-y-1.5"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="font-semibold text-gray-700">👩‍🍳 วิธีทำแต่ละสเต็ป <span class="text-red-500">*</span></label>
+            <button type="button" onclick="addCookingStepRow()" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">+ เพิ่มสเต็ปถัดไป</button>
+          </div>
+          <div id="new-menu-steps-list" class="space-y-2"></div>
+          <p class="text-[10px] text-gray-400 mt-1">💡 ใส่ตัวเลขพร้อมคำว่า "นาที" (เช่น "ผัด 3 นาที") ระบบจะทำปุ่มจับเวลาให้ในหน้าสูตร</p>
+        </div>
+
+        <div>
+          <label for="new-menu-substitutes" class="block font-semibold text-gray-700 mb-1">💡 เคล็ดลับ / วัตถุดิบทดแทน (ถ้ามี)</label>
+          <input type="text" id="new-menu-substitutes" placeholder="เช่น ไม่มีใบกะเพรา ใช้โหระพาแทนได้" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500">
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="goToAddMenuStep(1)" class="px-4 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold cursor-pointer">⬅️ ย้อนกลับ</button>
+          <button type="button" onclick="saveNewMenu()" class="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer">
+            💾 บันทึกเมนูทำเอง
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -655,6 +741,32 @@
       return tags.includes(tag) || cat.includes(tag);
     }
 
+    function matchesIngredientLock(m, lockIng) {
+      if (!lockIng) return true;
+      const raw = (m.name + ' ' + (m.category || '') + ' ' + (m.tags || []).join(' ') + ' ' + (m.ingredients || []).join(' ')).toLowerCase();
+      if (lockIng === 'ไก่') {
+        return raw.replace(/ไข่ไก่/g, '').includes('ไก่');
+      }
+      if (lockIng === 'เนื้อ') {
+        const clean = raw.replace(/เนื้อไก่|เนื้อปลา|เนื้อน่อง|เนื้อเนียน|เนื้อนุ่ม|เนื้อปู|เนื้อกุ้ง|เนื้อเป็ด/g, '');
+        return /เนื้อ|หางวัว|เนื้อวัว/.test(clean);
+      }
+      if (lockIng === 'กุ้ง') {
+        return raw.includes('กุ้ง');
+      }
+      if (lockIng === 'ปลา') {
+        const clean = raw.replace(/น้ำปลา|ปลาหมึก/g, '');
+        return clean.includes('ปลา') || clean.includes('ทูน่า');
+      }
+      if (lockIng === 'ไข่') {
+        return raw.replace(/ไข่มุก/g, '').includes('ไข่');
+      }
+      if (lockIng === 'กะทิ') {
+        return raw.includes('กะทิ');
+      }
+      return raw.includes(lockIng.toLowerCase());
+    }
+
     function getFilteredMenus() {
       const budget = parseFloat(document.getElementById('filter-budget').value);
       const mealTime = document.getElementById('filter-mealtime').value;
@@ -677,10 +789,10 @@
 
         if (allergies.includes('no-spicy') && (m.tags || []).includes('เผ็ด')) return false;
         if (allergies.includes('no-seafood') && /กุ้ง|ปลาหมึก|ปู|หอย|ทะเล/.test(textAll)) return false;
-        if (allergies.includes('no-beef') && (/เนื้อ|หางวัว/.test(textAll) && !textAll.includes('เนื้อไก่') && !textAll.includes('เนื้อปลา'))) return false;
+        if (allergies.includes('no-beef') && (/เนื้อ|หางวัว/.test(textAll.replace(/เนื้อไก่|เนื้อปลา|เนื้อน่อง|เนื้อเนียน|เนื้อนุ่ม/g, '')))) return false;
         if (allergies.includes('no-nuts') && /ถั่ว|เม็ดมะม่วง/.test(textAll)) return false;
 
-        if (lockIng && !textAll.includes(lockIng.toLowerCase())) return false;
+        if (lockIng && !matchesIngredientLock(m, lockIng)) return false;
 
         if (selectedRandomTags.length > 0) {
           const matchAllSelected = selectedRandomTags.every(t => matchesTagFilter(m, t));
@@ -739,6 +851,10 @@
       document.getElementById('filter-budget').value = '';
       document.getElementById('filter-mealtime').value = 'all';
       document.querySelectorAll('.allergy-cb').forEach(cb => cb.checked = false);
+      const lockSelect = document.getElementById('rand-lock-ing');
+      if (lockSelect) lockSelect.value = '';
+      const favCb = document.getElementById('rand-fav-only');
+      if (favCb) favCb.checked = false;
       selectedRandomTags = [];
       document.querySelectorAll('.tag-chip').forEach(btn => {
         btn.classList.remove('bg-orange-500', 'text-white', 'border-orange-500');
@@ -751,6 +867,10 @@
     function applyGlobalFilters() {
       updateAvailableCount();
       renderFridgeResults();
+      const battleView = document.getElementById('view-battle');
+      if (battleView && !battleView.classList.contains('hidden')) {
+        initBattleMode(currentBattleType);
+      }
     }
 
     function clearAllTags() {
@@ -894,8 +1014,10 @@
     let battlePool = [];
     let battleRound = [];
     let passPlayTurn = 1;
+    let currentBattleType = 'tournament';
 
     function initBattleMode(type) {
+      currentBattleType = type;
       document.getElementById('btn-sub-tournament').className = type === 'tournament' ? 'flex-1 py-2 text-xs font-semibold rounded-xl bg-orange-500 text-white cursor-pointer' : 'flex-1 py-2 text-xs font-semibold rounded-xl bg-orange-50 text-orange-700 cursor-pointer';
       document.getElementById('btn-sub-passplay').className = type === 'passplay' ? 'flex-1 py-2 text-xs font-semibold rounded-xl bg-orange-500 text-white cursor-pointer' : 'flex-1 py-2 text-xs font-semibold rounded-xl bg-orange-50 text-orange-700 cursor-pointer';
 
@@ -913,24 +1035,41 @@
 
     function renderTournamentPair() {
       const arena = document.getElementById('battle-arena');
-      if (battlePool.length === 1 && battleRound.length === 0) {
-        const win = battlePool[0];
+      if (battlePool.length === 0 && battleRound.length === 0) {
         arena.innerHTML = `
-          <div class="py-4 space-y-3">
-            <div class="text-4xl">👑</div>
-            <p class="text-xs text-orange-600 font-bold">ผู้ชนะเลิศมื้อนี้คือ...</p>
-            <h3 class="text-xl font-bold text-gray-900">${win.name}</h3>
-            <p class="text-xs text-gray-500">${win.category} • ฿${win.price}</p>
-            <div class="flex justify-center gap-2 pt-2">
-              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">ดูรายละเอียด</button>
-              <button onclick="initBattleMode('tournament')" class="bg-gray-100 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">เล่นใหม่</button>
-            </div>
+          <div class="py-6 space-y-3">
+            <div class="text-3xl">🍽️</div>
+            <p class="text-xs font-semibold text-gray-600">ไม่พบเมนูที่ตรงกับตัวกรองปัจจุบัน</p>
+            <button onclick="resetAllGlobalFilters(); initBattleMode('tournament')" class="bg-orange-500 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">ล้างตัวกรองแล้วเริ่มใหม่</button>
           </div>`;
         return;
       }
       if (battlePool.length === 0) {
         battlePool = [...battleRound];
         battleRound = [];
+      }
+      if (battlePool.length === 1 && battleRound.length > 0) {
+        battleRound.push(battlePool.shift());
+        battlePool = [...battleRound];
+        battleRound = [];
+      }
+      if (battlePool.length === 1 && battleRound.length === 0) {
+        const win = battlePool[0];
+        arena.innerHTML = `
+          <div class="py-4 space-y-3 animate-pop">
+            <div class="text-4xl">👑</div>
+            <p class="text-xs text-orange-600 font-bold">สรุปผลสุดท้าย! เหลือเพียงเมนูเดียวคือ...</p>
+            <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-4 max-w-sm mx-auto">
+              <span class="text-[10px] bg-orange-100 text-orange-700 font-semibold px-2 py-0.5 rounded">${win.category || 'เมนูแนะนำ'}</span>
+              <h3 class="text-xl font-bold text-gray-900 mt-1">${win.name}</h3>
+              <p class="text-xs text-gray-500 mt-1">฿${win.price} • ${win.time || '15 นาที'} • ${win.cal || 450} kcal</p>
+            </div>
+            <div class="flex justify-center gap-2 pt-1">
+              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">ดูรายละเอียด / สูตร</button>
+              <button onclick="initBattleMode('tournament')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">เล่นใหม่</button>
+            </div>
+          </div>`;
+        return;
       }
       const m1 = battlePool[0];
       const m2 = battlePool[1];
@@ -958,23 +1097,36 @@
 
     function renderPassPlay() {
       const arena = document.getElementById('battle-arena');
+      if (battlePool.length === 0) {
+        arena.innerHTML = `
+          <div class="py-6 space-y-3">
+            <div class="text-3xl">🍽️</div>
+            <p class="text-xs font-semibold text-gray-600">ไม่พบเมนูที่ตรงกับตัวกรองปัจจุบัน</p>
+            <button onclick="resetAllGlobalFilters(); initBattleMode('passplay')" class="bg-orange-500 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">ล้างตัวกรองแล้วเริ่มใหม่</button>
+          </div>`;
+        return;
+      }
       if (battlePool.length === 1) {
         const win = battlePool[0];
         arena.innerHTML = `
-          <div class="py-4 space-y-3">
+          <div class="py-4 space-y-3 animate-pop">
             <div class="text-4xl">🤝</div>
-            <p class="text-xs text-emerald-600 font-bold">มติเอกฉันท์! ทั้งคู่ยอมรับเมนูนี้</p>
-            <h3 class="text-xl font-bold text-gray-900">${win.name}</h3>
-            <div class="flex justify-center gap-2 pt-2">
-              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">ดูรายละเอียด</button>
-              <button onclick="initBattleMode('passplay')" class="bg-gray-100 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">สุ่มชุดใหม่</button>
+            <p class="text-xs text-emerald-600 font-bold">สรุปผลสุดท้าย! เหลือเมนูเดียวที่ทั้งคู่ยอมรับ</p>
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 max-w-sm mx-auto">
+              <span class="text-[10px] bg-orange-100 text-orange-700 font-semibold px-2 py-0.5 rounded">${win.category || 'เมนูแนะนำ'}</span>
+              <h3 class="text-xl font-bold text-gray-900 mt-1">${win.name}</h3>
+              <p class="text-xs text-gray-500 mt-1">฿${win.price} • ${win.time || '15 นาที'} • ${win.cal || 450} kcal</p>
+            </div>
+            <div class="flex justify-center gap-2 pt-1">
+              <button onclick="openMenuDetail(${win.id})" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">ดูรายละเอียด / สูตร</button>
+              <button onclick="initBattleMode('passplay')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">สุ่มชุดใหม่</button>
             </div>
           </div>`;
         return;
       }
       arena.innerHTML = `
         <div class="bg-amber-100 text-amber-900 text-xs font-bold py-1.5 px-3 rounded-xl mb-3">
-          ตาของ "คนที่ ${passPlayTurn}" กดตัดเมนูที่ไม่อยากกินออก 1 อย่าง ❌
+          ตาของ "คนที่ ${passPlayTurn}" กดตัดเมนูที่ไม่อยากกินออก 1 อย่าง ❌ (เหลือ ${battlePool.length} เมนู)
         </div>
         <div class="grid grid-cols-2 gap-2 text-left">
           ${battlePool.map((m, i) => `
@@ -1333,23 +1485,232 @@
       }
     }
 
-    function openImportModal() { document.getElementById('import-modal').classList.remove('hidden'); }
-    function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
+    let newMenuMode = 'buy';
+    let newMenuTags = [];
 
-    function exportBackupJson() {
-      const blob = new Blob([JSON.stringify({ menus, userState }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'kinraidee-halal-backup.json';
-      a.click();
+    function openAddMenuModal() {
+      resetAddMenuForm();
+      document.getElementById('add-menu-modal').classList.remove('hidden');
     }
 
-    function resetDefaultData() {
-      if (confirm('ต้องการล้างข้อมูลส่วนตัวและกลับไปใช้ค่าเริ่มต้นใช่ไหม?')) {
-        localStorage.removeItem('krd_menus_v3');
-        localStorage.removeItem('krd_user_v3');
-        location.reload();
+    function closeAddMenuModal() {
+      document.getElementById('add-menu-modal').classList.add('hidden');
+    }
+
+    function showAddMenuError(msg) {
+      const box = document.getElementById('add-menu-error');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
       }
+    }
+
+    function resetAddMenuForm() {
+      document.getElementById('new-menu-name').value = '';
+      document.getElementById('new-menu-price').value = '50';
+      document.getElementById('new-menu-time').value = '15';
+      document.getElementById('new-menu-cal').value = '450';
+      document.getElementById('new-menu-substitutes').value = '';
+      newMenuTags = [];
+      document.querySelectorAll('.newtag-btn').forEach(btn => {
+        btn.classList.remove('bg-orange-500', 'text-white', 'border-orange-500');
+        btn.classList.add('bg-orange-50/50', 'text-gray-700', 'border-orange-200');
+      });
+      setNewMenuMode('buy');
+      document.getElementById('new-menu-ingredients-list').innerHTML = '';
+      addIngredientRow();
+      addIngredientRow();
+      document.getElementById('new-menu-steps-list').innerHTML = '';
+      addCookingStepRow();
+      addCookingStepRow();
+      goToAddMenuStep(1);
+      showAddMenuError('');
+    }
+
+    function setNewMenuMode(mode) {
+      newMenuMode = mode;
+      document.querySelectorAll('.newmode-btn').forEach(b => {
+        b.classList.remove('bg-orange-500', 'text-white', 'shadow-sm', 'font-semibold');
+        b.classList.add('text-gray-700', 'hover:bg-orange-100');
+      });
+      const active = document.getElementById(`newmode-${mode}`);
+      if (active) {
+        active.classList.add('bg-orange-500', 'text-white', 'shadow-sm', 'font-semibold');
+        active.classList.remove('text-gray-700', 'hover:bg-orange-100');
+      }
+      const btn = document.getElementById('btn-step1-action');
+      if (btn) {
+        btn.textContent = (mode === 'buy')
+          ? '💾 บันทึกเมนูลงรายการซื้อกิน'
+          : 'ถัดไป: ใส่วัตถุดิบ & วิธีทำแต่ละสเต็ป ➡️';
+      }
+    }
+
+    function toggleNewMenuTag(btn, tag) {
+      if (newMenuTags.includes(tag)) {
+        newMenuTags = newMenuTags.filter(t => t !== tag);
+        btn.classList.remove('bg-orange-500', 'text-white', 'border-orange-500');
+        btn.classList.add('bg-orange-50/50', 'text-gray-700', 'border-orange-200');
+      } else {
+        newMenuTags.push(tag);
+        btn.classList.add('bg-orange-500', 'text-white', 'border-orange-500');
+        btn.classList.remove('bg-orange-50/50', 'text-gray-700', 'border-orange-200');
+      }
+    }
+
+    function goToAddMenuStep(step) {
+      showAddMenuError('');
+      const s1 = document.getElementById('add-menu-step1');
+      const s2 = document.getElementById('add-menu-step2');
+      const label = document.getElementById('add-menu-step-label');
+      if (step === 1) {
+        s1.classList.remove('hidden');
+        s2.classList.add('hidden');
+        label.textContent = 'ขั้นที่ 1: ข้อมูลเมนูและเลือกว่าจะไปใน ซื้อ หรือ ทำเอง';
+      } else {
+        const name = document.getElementById('new-menu-name').value.trim();
+        document.getElementById('step2-menu-preview').textContent = name || 'เมนูใหม่';
+        document.getElementById('step2-mode-preview').textContent = newMenuMode === 'both' ? '✨ ทั้งซื้อกินและทำเอง' : '🍳 ทำเอง';
+        s1.classList.add('hidden');
+        s2.classList.remove('hidden');
+        label.textContent = 'ขั้นที่ 2: ใส่วัตถุดิบและวิธีทำแต่ละสเต็ป';
+      }
+    }
+
+    function handleAddMenuStep1() {
+      const name = document.getElementById('new-menu-name').value.trim();
+      if (!name) {
+        showAddMenuError('กรุณาใส่ชื่อเมนูก่อนนะครับ');
+        document.getElementById('new-menu-name').focus();
+        return;
+      }
+      if (newMenuMode === 'buy') {
+        saveNewMenu();
+      } else {
+        goToAddMenuStep(2);
+      }
+    }
+
+    function addIngredientRow(val = '') {
+      const list = document.getElementById('new-menu-ingredients-list');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5 ing-row';
+      row.innerHTML = `
+        <input type="text" value="${val.replace(/"/g, '&quot;')}" placeholder="เช่น เนื้อไก่ 1 ขีด หรือ ไข่ไก่ 2 ฟอง" class="new-ing-input flex-1 border border-gray-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-orange-500">
+        <button type="button" onclick="removeIngredientRow(this)" aria-label="ลบวัตถุดิบ" class="w-7 h-7 rounded-lg bg-gray-100 hover:bg-red-100 text-gray-500 hover:text-red-600 text-xs font-bold cursor-pointer">✕</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function removeIngredientRow(btn) {
+      const list = document.getElementById('new-menu-ingredients-list');
+      if (list.children.length <= 1) {
+        btn.previousElementSibling.value = '';
+        return;
+      }
+      btn.parentElement.remove();
+    }
+
+    function renumberCookingSteps() {
+      const rows = document.querySelectorAll('#new-menu-steps-list .step-row');
+      rows.forEach((row, idx) => {
+        const badge = row.querySelector('.step-badge');
+        if (badge) badge.textContent = `สเต็ปที่ ${idx + 1}`;
+      });
+    }
+
+    function addCookingStepRow(val = '') {
+      const list = document.getElementById('new-menu-steps-list');
+      const idx = list.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'step-row bg-gray-50 border border-gray-200 rounded-xl p-2 space-y-1.5';
+      row.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="step-badge text-[11px] font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-md">สเต็ปที่ ${idx}</span>
+          <button type="button" onclick="removeCookingStepRow(this)" aria-label="ลบสเต็ป" class="text-[11px] text-gray-400 hover:text-red-600 font-semibold cursor-pointer">✕ ลบสเต็ป</button>
+        </div>
+        <textarea rows="2" placeholder="พิมพ์วิธีทำในสเต็ปนี้ (เช่น ตั้งกระทะผัดกระเทียม 2 นาที)..." class="new-step-input w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-orange-500">${val}</textarea>
+      `;
+      list.appendChild(row);
+    }
+
+    function removeCookingStepRow(btn) {
+      const list = document.getElementById('new-menu-steps-list');
+      const row = btn.closest('.step-row');
+      if (list.children.length <= 1) {
+        row.querySelector('.new-step-input').value = '';
+        return;
+      }
+      row.remove();
+      renumberCookingSteps();
+    }
+
+    function deriveCategoryFromTags(tags) {
+      if (tags.includes('อาหารใต้')) return 'อาหารใต้';
+      if (tags.includes('ของหวาน')) return 'ของหวานและเครื่องดื่ม';
+      if (tags.includes('เมนูเส้น')) return 'เมนูเส้น';
+      if (tags.includes('คลีน')) return 'ยำและคลีน';
+      return 'อาหารจานเดียว';
+    }
+
+    function saveNewMenu() {
+      const name = document.getElementById('new-menu-name').value.trim();
+      if (!name) {
+        showAddMenuError('กรุณาใส่ชื่อเมนูก่อนนะครับ');
+        return;
+      }
+      const tags = newMenuTags.length > 0 ? [...newMenuTags] : ['ยอดฮิต'];
+      const category = deriveCategoryFromTags(tags);
+      const price = Math.max(0, parseInt(document.getElementById('new-menu-price').value, 10) || 50);
+      const mins = Math.max(1, parseInt(document.getElementById('new-menu-time').value, 10) || 15);
+      const cal = Math.max(0, parseInt(document.getElementById('new-menu-cal').value, 10) || 450);
+
+      const modeArr = newMenuMode === 'both' ? ['buy', 'cook'] : [newMenuMode];
+      let ingredients = [];
+      let steps = [];
+      let substitutes = '';
+
+      if (modeArr.includes('cook')) {
+        ingredients = Array.from(document.querySelectorAll('.new-ing-input'))
+          .map(el => el.value.trim())
+          .filter(Boolean);
+        steps = Array.from(document.querySelectorAll('.new-step-input'))
+          .map(el => el.value.trim())
+          .filter(Boolean);
+
+        if (steps.length === 0) {
+          showAddMenuError('กรุณาเพิ่มวิธีทำอย่างน้อย 1 สเต็ปสำหรับเมนูทำเองนะครับ');
+          return;
+        }
+        substitutes = document.getElementById('new-menu-substitutes').value.trim();
+      }
+
+      const nextId = menus.reduce((max, m) => Math.max(max, Number(m.id) || 0), 0) + 1;
+      const newMenu = {
+        id: nextId,
+        name,
+        category,
+        mode: modeArr,
+        tags,
+        moods: ['normal', 'happy'],
+        price,
+        time: `${mins} นาที`,
+        cal,
+        mealTimes: ['morning', 'lunch', 'dinner']
+      };
+      if (ingredients.length > 0) newMenu.ingredients = ingredients;
+      if (steps.length > 0) newMenu.steps = steps;
+      if (substitutes) newMenu.substitutes = substitutes;
+
+      menus.unshift(newMenu);
+      saveAll();
+      applyGlobalFilters();
+      closeAddMenuModal();
+      openMenuDetail(newMenu.id);
     }
 
     // เริ่มต้นระบบ
