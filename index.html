@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>วันนี้กินอะไรดี? </title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #FFFBF5; color: #2D241E; }
+    @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+  <!-- Header & Mode Switcher -->
+  <header class="bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🍽️</span>
+          <div>
+            <h1 class="text-lg font-bold leading-tight">วันนี้กินอะไรดี?</h1>
+            <p class="text-[11px] text-orange-100">ตัวช่วยตัดสินใจมื้ออร่อยของคุณ</p>
+          </div>
+        </div>
+        <button onclick="openImportModal()" class="bg-white text-orange-600 hover:bg-orange-50 text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm transition">
+          ➕ เพิ่มเมนูเอง
+        </button>
+      </div>
+
+      <!-- 3 Core Modes -->
+      <div class="mt-3 bg-black/15 p-1 rounded-xl grid grid-cols-3 gap-1 text-xs font-medium">
+        <button onclick="setMode('all')" id="mode-all" class="mode-btn py-1.5 rounded-lg bg-white text-orange-600 shadow-sm transition">🎲 ทั้งหมด</button>
+        <button onclick="setMode('buy')" id="mode-buy" class="mode-btn py-1.5 rounded-lg text-white hover:bg-white/10 transition">🛵 ซื้อกิน</button>
+        <button onclick="setMode('cook')" id="mode-cook" class="mode-btn py-1.5 rounded-lg text-white hover:bg-white/10 transition">🍳 ทำเอง</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-orange-100 sticky top-[98px] z-20 shadow-xs">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 text-xs font-medium">
+      <button onclick="switchTab('random')" id="tab-random" class="tab-btn py-3 text-center border-b-2 border-orange-500 text-orange-600 font-semibold">🎲 สุ่มเมนู</button>
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn py-3 text-center border-b-2 border-transparent text-gray-500 hover:text-orange-500">🔮 ทายใจอารมณ์</button>
+      <button onclick="switchTab('browse')" id="tab-browse" class="tab-btn py-3 text-center border-b-2 border-transparent text-gray-500 hover:text-orange-500">📖 ค้นหาเมนู</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-2xl w-full mx-auto px-4 pt-5 flex-1">
+
+    <!-- TAB 1: RANDOMIZER -->
+    <section id="view-random" class="space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-orange-100">
+        <p class="text-xs font-semibold text-gray-700 mb-2">🏷️ ตัวกรองด่วน (เลือกได้หลายข้อ)</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="toggleTag(this, 'จานด่วน')" class="tag-chip text-xs px-3 py-1.5 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700">⚡ จานด่วน</button>
+          <button type="button" onclick="toggleTag(this, 'เผ็ด')" class="tag-chip text-xs px-3 py-1.5 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700">🌶️ รสจัด/เผ็ด</button>
+          <button type="button" onclick="toggleTag(this, 'ไม่เผ็ด')" class="tag-chip text-xs px-3 py-1.5 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700">😌 ไม่เผ็ด</button>
+          <button type="button" onclick="toggleTag(this, 'เมนูเส้น')" class="tag-chip text-xs px-3 py-1.5 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700">🍜 เมนูเส้น</button>
+          <button type="button" onclick="toggleTag(this, 'ประหยัด')" class="tag-chip text-xs px-3 py-1.5 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700">💸 งบประหยัด</button>
+          <button type="button" onclick="toggleTag(this, 'คลีน')" class="tag-chip text-xs px-3 py-1.5 rounded-full border border-orange-200 bg-orange-50/50 text-gray-700">🥗 คลีน/สุขภาพ</button>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-b from-amber-50 to-orange-100/70 rounded-3xl p-6 text-center border-2 border-orange-200">
+        <div id="slot-emoji" class="text-5xl mb-2">🎰</div>
+        <div id="slot-display" class="min-h-[60px] flex items-center justify-center">
+          <p class="text-xl font-bold text-orange-950">กดปุ่มด้านล่างเพื่อสุ่มเมนูเลย!</p>
+        </div>
+        <p class="text-xs text-orange-700 mt-1">พร้อมสุ่มจาก <span id="menu-count">25</span> เมนู</p>
+
+        <button onclick="spinMenu()" id="btn-spin" class="mt-5 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold text-base px-8 py-3.5 rounded-2xl shadow-lg active:scale-95 transition">
+          🎲 สุ่มเมนูเลย!
+        </button>
+
+        <div id="random-result" class="hidden mt-5 bg-white rounded-2xl p-4 text-left shadow-md border border-orange-200 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span id="res-cat" class="text-[11px] font-semibold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">หมวดหมู่</span>
+              <h3 id="res-name" class="text-lg font-bold text-gray-900 mt-1">ชื่อเมนู</h3>
+              <p id="res-meta" class="text-xs text-gray-500">฿50 • 15 นาที</p>
+            </div>
+            <button onclick="openDetail(currentMenu.id)" class="bg-orange-500 text-white text-xs font-semibold px-4 py-2 rounded-xl">ดูรายละเอียด 🔍</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MOOD QUIZ -->
+    <section id="view-quiz" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-xs border border-orange-100 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-gray-800">🔮 ทายใจจากอารมณ์ตอนนี้</h2>
+          <p class="text-xs text-gray-500">ตอบ 3 ข้อสั้นๆ เพื่อหาเมนูที่เข้ากับอารมณ์ของคุณ</p>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold text-orange-700 mb-2">1. ตอนนี้รู้สึกอย่างไร?</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="pickQuiz(1, 'tired', this)" class="q1 p-2.5 rounded-xl border border-gray-200 text-left">😴 เหนื่อยล้า อยากพักผ่อน</button>
+            <button onclick="pickQuiz(1, 'stressed', this)" class="q1 p-2.5 rounded-xl border border-gray-200 text-left">🤯 เครียด อยากกินของแซ่บ</button>
+            <button onclick="pickQuiz(1, 'happy', this)" class="q1 p-2.5 rounded-xl border border-gray-200 text-left">🥳 อารมณ์ดี อยากจัดเต็ม</button>
+            <button onclick="pickQuiz(1, 'hungry', this)" class="q1 p-2.5 rounded-xl border border-gray-200 text-left">⚡ หิวมาก ต้องการความไว</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold text-orange-700 mb-2">2. อยากกินรสชาติแนวไหน?</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="pickQuiz(2, 'เผ็ด', this)" class="q2 p-2.5 rounded-xl border border-gray-200 text-left">🌶️ เผ็ดจัดจ้าน</button>
+            <button onclick="pickQuiz(2, 'ไม่เผ็ด', this)" class="q2 p-2.5 rounded-xl border border-gray-200 text-left">🍲 กลมกล่อม ไม่เผ็ด</button>
+            <button onclick="pickQuiz(2, 'เมนูเส้น', this)" class="q2 p-2.5 rounded-xl border border-gray-200 text-left">🍜 ซดน้ำหรือเมนูเส้น</button>
+            <button onclick="pickQuiz(2, 'คลีน', this)" class="q2 p-2.5 rounded-xl border border-gray-200 text-left">🥗 เบาๆ สบายท้อง</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold text-orange-700 mb-2">3. สภาพอากาศตอนนี้เป็นแบบไหน?</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="pickQuiz(3, 'hot', this)" class="q3 p-2.5 rounded-xl border border-gray-200 text-left">☀️ อากาศร้อนอบอ้าว</button>
+            <button onclick="pickQuiz(3, 'rainy', this)" class="q3 p-2.5 rounded-xl border border-gray-200 text-left">🌧️ ฝนตก / อากาศเย็น</button>
+            <button onclick="pickQuiz(3, 'normal', this)" class="q3 p-2.5 rounded-xl border border-gray-200 text-left">🌤️ อากาศปกติสบายๆ</button>
+            <button onclick="pickQuiz(3, 'broke', this)" class="q3 p-2.5 rounded-xl border border-gray-200 text-left">💸 ปลายเดือน เน้นประหยัด</button>
+          </div>
+        </div>
+
+        <button onclick="runQuiz()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-sm shadow">✨ ดูเมนูที่แนะนำ</button>
+      </div>
+
+      <div id="quiz-output" class="hidden space-y-2.5 animate-pop"></div>
+    </section>
+
+    <!-- TAB 3: BROWSE & SEARCH -->
+    <section id="view-browse" class="hidden space-y-4">
+      <input type="text" id="search-box" oninput="renderBrowse()" placeholder="🔍 พิมพ์ชื่อเมนู หรือวัตถุดิบในตู้เย็น (เช่น ไข่, ไก่, กุ้ง)..." class="w-full px-4 py-3 rounded-2xl bg-white border border-orange-200 text-xs shadow-xs focus:outline-none focus:border-orange-500">
+
+      <div class="flex flex-wrap gap-1.5" id="cat-pills">
+        <button onclick="setCatFilter('all', this)" class="cat-pill text-xs px-3 py-1 rounded-full bg-orange-500 text-white font-medium">ทั้งหมด</button>
+        <button onclick="setCatFilter('อาหารจานเดียว', this)" class="cat-pill text-xs px-3 py-1 rounded-full bg-white border border-orange-200 text-gray-600">อาหารจานเดียว</button>
+        <button onclick="setCatFilter('เมนูเส้น', this)" class="cat-pill text-xs px-3 py-1 rounded-full bg-white border border-orange-200 text-gray-600">เมนูเส้น</button>
+        <button onclick="setCatFilter('ยำและคลีน', this)" class="cat-pill text-xs px-3 py-1 rounded-full bg-white border border-orange-200 text-gray-600">ยำและคลีน</button>
+      </div>
+
+      <div id="browse-container" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- DETAIL MODAL -->
+  <div id="detail-modal" class="hidden fixed inset-0 bg-black/60 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-xl animate-pop">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-orange-50/50">
+        <div>
+          <span id="m-cat" class="text-[10px] font-semibold bg-orange-100 text-orange-700 px-2 py-0.5 rounded">หมวดหมู่</span>
+          <h2 id="m-title" class="text-lg font-bold text-gray-900 mt-1">ชื่อเมนู</h2>
+          <p id="m-meta" class="text-xs text-gray-500">฿50 • 15 นาที</p>
+        </div>
+        <button onclick="closeDetail()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-blue-900">🛵 อยากซื้อกิน?</p>
+            <p class="text-[11px] text-blue-700">ค้นหาร้านใกล้คุณบน Google Maps</p>
+          </div>
+          <a id="m-maps" href="#" target="_blank" class="bg-blue-600 text-white font-semibold px-3.5 py-2 rounded-xl">📍 ค้นหาร้าน</a>
+        </div>
+
+        <div class="bg-orange-50/50 border border-orange-100 rounded-2xl p-3">
+          <p class="font-bold text-gray-800 mb-2">🥕 วัตถุดิบ (ติ๊กเช็กของที่มี)</p>
+          <ul id="m-ings" class="space-y-1.5"></ul>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl p-3">
+          <p class="font-bold text-gray-800 mb-2">👩‍🍳 วิธีทำทีละขั้นตอน</p>
+          <ol id="m-steps" class="space-y-1.5 list-decimal list-inside text-gray-700"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT MODAL -->
+  <div id="import-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-xl space-y-3 animate-pop text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">➕ เพิ่มเมนูใหม่เอง</h3>
+        <button onclick="closeImportModal()" class="w-7 h-7 rounded-full bg-gray-100 font-bold">✕</button>
+      </div>
+      <p class="text-gray-500">พิมพ์ข้อมูลคั่นด้วยเครื่องหมาย <code>|</code> ตามรูปแบบ:<br><code>ชื่อเมนู | ซื้อ/ทำเอง/ทั้งหมด | แท็ก1,แท็ก2 | วัตถุดิบ1,วัตถุดิบ2 | วิธีทำ1,วิธีทำ2</code></p>
+      <textarea id="import-text" rows="4" placeholder="ข้าวไข่เจียวหมูสับ | ทั้งหมด | จานด่วน,ไม่เผ็ด | ไข่ไก่ 2 ฟอง,หมูสับ 50 กรัม | ตีไข่กับหมูสับ,ทอดในน้ำมันร้อน" class="w-full border border-orange-200 rounded-xl p-2.5 focus:outline-none"></textarea>
+      <button onclick="saveImportedMenu()" class="w-full bg-orange-500 text-white font-bold py-2.5 rounded-xl">บันทึกเมนู</button>
+    </div>
+  </div>
+
+  <script>
+    // ฐานข้อมูลเริ่มต้น 25 เมนู (เวอร์ชัน 1)
+    const INITIAL_MENUS_V1 = [
+      { id: 1, name: "ผัดกะเพราไก่สับไข่ดาว", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["จานด่วน", "เผ็ด"], moods: ["stressed", "hungry"], price: 55, time: "15 นาที", ingredients: ["ไก่สับ 150 กรัม", "ใบกะเพรา", "พริกกระเทียมโขลก", "ซอสหอยนางรม", "น้ำปลา", "ไข่ไก่ 1 ฟอง"], steps: ["ทอดไข่ดาวพักไว้", "ผัดพริกกระเทียมให้หอม", "ใส่ไก่สับและเครื่องปรุงผัดจนสุก", "ใส่ใบกะเพราผัดเร็วๆ ตักราดข้าว"] },
+      { id: 2, name: "ข้าวหมกไก่", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["ไม่เผ็ด"], moods: ["tired", "happy"], price: 60, time: "45 นาที", ingredients: ["น่องไก่ 1 ชิ้น", "ข้าวสาร 1 ถ้วย", "ผงกะหรี่", "ขมิ้นผง", "หอมเจียว"], steps: ["หมักไก่กับผงกะหรี่และขมิ้น", "ผัดข้าวสารกับเครื่องเทศ", "หุงข้าวพร้อมไก่ในหม้อหุงข้าว", "ตักเสิร์ฟโรยหอมเจียว"] },
+      { id: 3, name: "ข้าวมันไก่ต้ม", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["ไม่เผ็ด", "จานด่วน"], moods: ["tired", "normal"], price: 50, time: "40 นาที", ingredients: ["เนื้อน่องไก่ 200 กรัม", "ข้าวสาร 1 ถ้วย", "ขิงแก่", "กระเทียม", "น้ำจิ้มเต้าเจี้ยว"], steps: ["ต้มไก่จนสุกนุ่ม", "ผัดข้าวกับขิงและกระเทียม", "หุงข้าวด้วยน้ำต้มไก่", "สับไก่วางบนข้าวเสิร์ฟพร้อมน้ำจิ้ม"] },
+      { id: 4, name: "ข้าวไข่เจียวกุ้งสับ", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["จานด่วน", "ประหยัด", "ไม่เผ็ด"], moods: ["broke", "tired"], price: 45, time: "10 นาที", ingredients: ["ไข่ไก่ 2 ฟอง", "กุ้งสดสับ 60 กรัม", "น้ำปลา", "น้ำมันพืช"], steps: ["ตีไข่กับกุ้งสับและน้ำปลา", "ทอดในน้ำมันร้อนจัดจนฟูกรอบ", "ตักโปะข้าวสวยร้อนๆ"] },
+      { id: 5, name: "ข้าวผัดปู", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["ไม่เผ็ด"], moods: ["happy", "hot"], price: 85, time: "15 นาที", ingredients: ["เนื้อปูก้อน 100 กรัม", "ข้าวสวย 1 ถ้วย", "ไข่ไก่ 2 ฟอง", "ต้นหอมซอย", "ซีอิ๊วขาว"], steps: ["ผัดไข่ให้สุก", "ใส่ข้าวสวยลงผัดไฟแรง", "ปรุงรสและใส่เนื้อปูคลุกเบาๆ", "โรยต้นหอมตักเสิร์ฟ"] },
+      { id: 6, name: "พะแนงเนื้อราดข้าว", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["เผ็ด"], moods: ["rainy", "normal"], price: 65, time: "30 นาที", ingredients: ["เนื้อวัวหั่นชิ้น 150 กรัม", "พริกแกงพะแนง", "กะทิ 1 ถ้วย", "ใบมะกรูดซอย", "น้ำปลา น้ำตาลปี๊บ"], steps: ["ผัดพริกแกงกับหัวกะทิให้หอม", "ใส่เนื้อวัวและหางกะทิเคี่ยวจนนุ่ม", "ปรุงรสและโรยใบมะกรูดซอย"] },
+      { id: 7, name: "มัสมั่นไก่", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["ไม่เผ็ด"], moods: ["tired", "rainy"], price: 65, time: "45 นาที", ingredients: ["น่องไก่ 2 ชิ้น", "พริกแกงมัสมั่น", "กะทิ", "มันฝรั่ง", "ถั่วลิสงคั่ว"], steps: ["ผัดพริกแกงกับกะทิ", "ใส่ไก่และมันฝรั่งต้มจนนุ่ม", "ปรุงรสเปรี้ยวหวานเค็มและใส่ถั่วลิสง"] },
+      { id: 8, name: "ข้าวคลุกกะปิ", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["ไม่เผ็ด"], moods: ["happy", "normal"], price: 65, time: "30 นาที", ingredients: ["ข้าวสวย 1 ถ้วย", "กะปิ 1 ช้อนโต๊ะ", "ไก่หวาน", "ไข่เจียวหั่นฝอย", "มะม่วงซอย หอมแดง พริก"], steps: ["ผัดข้าวกับกะปิให้หอม", "จัดใส่จานพร้อมเครื่องเคียงครบชุด"] },
+      { id: 9, name: "ข้าวหน้าเนื้อย่างจิ้มแจ่ว", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["เผ็ด"], moods: ["happy", "stressed"], price: 85, time: "20 นาที", ingredients: ["เนื้อวัว 180 กรัม", "พริกป่น", "ข้าวคั่ว", "น้ำปลา น้ำมะนาว"], steps: ["ย่างเนื้อวัวบนกระทะ", "ผสมน้ำจิ้มแจ่ว", "หั่นเนื้อวางบนข้าวราดน้ำจิ้ม"] },
+      { id: 10, name: "ข้าวต้มปลา", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["ไม่เผ็ด", "คลีน"], moods: ["tired", "rainy"], price: 70, time: "20 นาที", ingredients: ["เนื้อปลา 150 กรัม", "ข้าวสวย 1 ถ้วย", "น้ำซุป", "ขิงซอย ขึ้นฉ่าย"], steps: ["ต้มข้าวในน้ำซุปเดือด", "ลวกเนื้อปลาพอสุก", "ตักใส่ชามโรยขิงและขึ้นฉ่าย"] },
+      { id: 11, name: "แกงเขียวหวานไก่", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["เผ็ด"], moods: ["normal", "happy"], price: 60, time: "30 นาที", ingredients: ["เนื้อไก่ 150 กรัม", "พริกแกงเขียวหวาน", "กะทิ", "มะเขือเปราะ", "ใบโหระพา"], steps: ["ผัดพริกแกงกับกะทิ", "ใส่ไก่และมะเขือเปราะต้มจนสุก", "ปรุงรสและใส่ใบโหระพา"] },
+      { id: 12, name: "ต้มยำกุ้งน้ำข้น", category: "อาหารจานเดียว", mode: ["buy", "cook"], tags: ["เผ็ด"], moods: ["stressed", "rainy"], price: 90, time: "20 นาที", ingredients: ["กุ้งสด 6 ตัว", "เห็ดฟาง", "ข่า ตะไคร้ ใบมะกรูด", "น้ำพริกเผา", "นมข้นจืด มะนาว"], steps: ["ต้มน้ำซุปกับสมุนไพร", "ใส่เห็ดและกุ้ง", "ปรุงรสด้วยน้ำพริกเผา นมข้นจืด และมะนาว"] },
+      { id: 13, name: "ก๋วยเตี๋ยวเนื้อตุ๋น", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "ไม่เผ็ด"], moods: ["rainy", "tired"], price: 65, time: "45 นาที", ingredients: ["เส้นเล็ก", "เนื้อตุ๋น", "ลูกชิ้นเนื้อ", "น้ำซุปพะโล้", "ถั่วงอก"], steps: ["ตุ๋นเนื้อจนเปื่อย", "ลวกเส้นและผักใส่ชาม", "ตักเนื้อและน้ำซุปร้อนๆ ราด"] },
+      { id: 14, name: "ผัดซีอิ๊วไก่", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "ไม่เผ็ด", "จานด่วน"], moods: ["tired", "hungry"], price: 50, time: "15 นาที", ingredients: ["เส้นใหญ่ 150 กรัม", "เนื้อไก่ 100 กรัม", "ไข่ไก่ 1 ฟอง", "คะน้า", "ซีอิ๊วดำ"], steps: ["ผัดไก่กับไข่ให้สุก", "ใส่เส้นใหญ่และซีอิ๊วดำผัดไฟแรง", "ใส่คะน้าปรุงรสตักเสิร์ฟ"] },
+      { id: 15, name: "ผัดไทยกุ้งสด", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "ไม่เผ็ด"], moods: ["happy", "normal"], price: 65, time: "20 นาที", ingredients: ["เส้นจันท์", "กุ้งสด", "ซอสผัดไทย", "ไข่ไก่", "ถั่วงอก กุยช่าย ถั่วลิสง"], steps: ["ผัดกุ้งและเส้นจันท์กับซอสผัดไทย", "ตอกไข่ลงผัดให้เข้ากัน", "ใส่ถั่วงอกและกุยช่ายตักเสิร์ฟ"] },
+      { id: 16, name: "ราดหน้าทะเล", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "ไม่เผ็ด"], moods: ["rainy", "tired"], price: 60, time: "20 นาที", ingredients: ["เส้นใหญ่", "กุ้งและปลาหมึก", "คะน้า", "น้ำซุป เต้าเจี้ยว", "แป้งมันละลายน้ำ"], steps: ["ผัดเส้นใหญ่พักไว้", "ทำน้ำราดหน้าใส่ทะเลและผัก", "ละลายแป้งมันใส่ให้น้ำข้นแล้วตักราดเส้น"] },
+      { id: 17, name: "สปาเกตตีขี้เมาทะเล", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "เผ็ด"], moods: ["stressed", "hungry"], price: 75, time: "20 นาที", ingredients: ["เส้นสปาเกตตี", "กุ้งและปลาหมึก", "พริกกระเทียม", "กระชาย พริกไทยอ่อน ใบกะเพรา"], steps: ["ต้มเส้นสปาเกตตีพักไว้", "ผัดพริกกระเทียมและทะเลให้สุก", "นำเส้นลงผัดปรุงรสและใส่ใบกะเพรา"] },
+      { id: 18, name: "สุกี้น้ำรวมมิตร", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "คลีน", "ไม่เผ็ด"], moods: ["rainy", "tired"], price: 60, time: "15 นาที", ingredients: ["วุ้นเส้น", "ไก่และกุ้ง", "ผักกาดขาว ผักบุ้ง", "ไข่ไก่", "น้ำจิ้มสุกี้"], steps: ["ต้มน้ำซุปใส่ผักและเนื้อสัตว์", "ใส่วุ้นเส้นและตอกไข่", "ตักใส่ชามราดน้ำจิ้มสุกี้"] },
+      { id: 19, name: "บะหมี่ต้มยำไข่ข้น", category: "เมนูเส้น", mode: ["cook"], tags: ["เมนูเส้น", "ประหยัด", "จานด่วน"], moods: ["broke", "tired"], price: 35, time: "10 นาที", ingredients: ["บะหมี่กึ่งสำเร็จรูป 1 ซอง", "ไข่ไก่ 2 ฟอง", "นมสด 2 ช้อนโต๊ะ"], steps: ["ต้มบะหมี่คลุกเครื่องปรุงใส่ชาม", "ทำไข่ข้นนุ่มๆ โปะด้านบน"] },
+      { id: 20, name: "ข้าวซอยไก่", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "เผ็ด"], moods: ["rainy", "happy"], price: 65, time: "35 นาที", ingredients: ["บะหมี่ไข่", "น่องไก่", "พริกแกงข้าวซอย", "กะทิ", "ผักกาดดอง หอมแดง"], steps: ["ต้มน่องไก่กับพริกแกงข้าวซอยและกะทิ", "ลวกบะหมี่ใส่ชามราดน้ำแกง", "โรยบะหมี่ทอดกรอบด้านบน"] },
+      { id: 21, name: "ส้มตำไทยไก่ย่าง", category: "ยำและคลีน", mode: ["buy", "cook"], tags: ["เผ็ด", "คลีน"], moods: ["stressed", "hot"], price: 70, time: "20 นาที", ingredients: ["มะละกอสับ", "ไก่ย่าง 1 ชิ้น", "พริก กระเทียม มะเขือเทศ ถั่วฝักยาว", "น้ำปลา มะนาว น้ำตาลปี๊บ"], steps: ["ตำพริกกระเทียมปรุงรสส้มตำ", "ใส่มะละกอตำคลุกให้เข้ากัน", "เสิร์ฟคู่ไก่ย่างร้อนๆ"] },
+      { id: 22, name: "ยำวุ้นเส้นทะเล", category: "ยำและคลีน", mode: ["buy", "cook"], tags: ["เผ็ด", "คลีน"], moods: ["hot", "stressed"], price: 65, time: "15 นาที", ingredients: ["วุ้นเส้นลวก", "กุ้งและปลาหมึกลวก", "หอมแดง ขึ้นฉ่าย มะเขือเทศ", "น้ำยำรสแซ่บ"], steps: ["ทำน้ำยำรสจัดจ้าน", "คลุกวุ้นเส้นและอาหารทะเลลวกให้เข้ากัน"] },
+      { id: 23, name: "อกไก่ย่างพริกไทยดำ", category: "ยำและคลีน", mode: ["buy", "cook"], tags: ["คลีน", "ไม่เผ็ด", "ประหยัด"], moods: ["normal"], price: 55, time: "20 นาที", ingredients: ["อกไก่ 200 กรัม", "พริกไทยดำ", "ซอสหอยนางรม", "ผักสลัดและไข่ต้ม"], steps: ["หมักอกไก่กับพริกไทยดำและซอส", "ย่างบนกระทะจนสุกเสิร์ฟคู่ผัก"] },
+      { id: 24, name: "ลาบไก่สับ", category: "ยำและคลีน", mode: ["buy", "cook"], tags: ["เผ็ด", "คลีน"], moods: ["stressed", "hot"], price: 55, time: "15 นาที", ingredients: ["ไก่สับ 180 กรัม", "ข้าวคั่ว", "พริกป่น", "น้ำปลา มะนาว หอมแดง ผักชีฝรั่ง"], steps: ["รวนไก่สับให้สุก", "ปรุงรสลาบด้วยข้าวคั่ว พริกป่น มะนาว น้ำปลา"] },
+      { id: 25, name: "สลัดโรลทูน่า", category: "ยำและคลีน", mode: ["buy", "cook"], tags: ["คลีน", "ไม่เผ็ด"], moods: ["hot", "normal"], price: 50, time: "15 นาที", ingredients: ["แผ่นแป้งเวียดนาม", "ทูน่าในน้ำแร่", "ผักสลัด แครอท แตงกวา", "น้ำสลัดซีฟู้ด"], steps: ["แช่แผ่นแป้งให้นิ่ม", "วางผักและทูน่าแล้วม้วนหั่นคำ"] }
+    ];
+
+    let menus = JSON.parse(localStorage.getItem('krd_v1_menus')) || [...INITIAL_MENUS_V1];
+    let currentMode = 'all';
+    let selectedTags = [];
+    let currentMenu = null;
+    let quizAns = { 1: null, 2: null, 3: null };
+    let currentCat = 'all';
+
+    function getFiltered() {
+      return menus.filter(m => currentMode === 'all' || m.mode.includes(currentMode));
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.remove('bg-white', 'text-orange-600', 'shadow-sm');
+        b.classList.add('text-white');
+      });
+      const active = document.getElementById(`mode-${mode}`);
+      active.classList.add('bg-white', 'text-orange-600', 'shadow-sm');
+      active.classList.remove('text-white');
+      document.getElementById('menu-count').textContent = getFiltered().length;
+      renderBrowse();
+    }
+
+    function switchTab(tab) {
+      ['random', 'quiz', 'browse'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.remove('border-orange-500', 'text-orange-600', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-gray-500');
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      const active = document.getElementById(`tab-${tab}`);
+      active.classList.add('border-orange-500', 'text-orange-600', 'font-semibold');
+      active.classList.remove('border-transparent', 'text-gray-500');
+      if (tab === 'browse') renderBrowse();
+    }
+
+    function toggleTag(btn, tag) {
+      if (selectedTags.includes(tag)) {
+        selectedTags = selectedTags.filter(t => t !== tag);
+        btn.classList.remove('bg-orange-500', 'text-white');
+        btn.classList.add('bg-orange-50/50', 'text-gray-700');
+      } else {
+        selectedTags.push(tag);
+        btn.classList.add('bg-orange-500', 'text-white');
+        btn.classList.remove('bg-orange-50/50', 'text-gray-700');
+      }
+    }
+
+    function spinMenu() {
+      let pool = getFiltered();
+      if (selectedTags.length > 0) {
+        pool = pool.filter(m => selectedTags.some(t => m.tags.includes(t)));
+      }
+      if (pool.length === 0) return alert('ไม่พบเมนูที่ตรงกับตัวกรอง');
+
+      const btn = document.getElementById('btn-spin');
+      btn.disabled = true;
+      document.getElementById('random-result').classList.add('hidden');
+
+      let count = 0;
+      const timer = setInterval(() => {
+        const temp = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById('slot-display').innerHTML = `<p class="text-lg font-bold text-orange-600">${temp.name}</p>`;
+        count++;
+        if (count >= 15) {
+          clearInterval(timer);
+          currentMenu = pool[Math.floor(Math.random() * pool.length)];
+          document.getElementById('slot-emoji').textContent = '🎉';
+          document.getElementById('slot-display').innerHTML = `<p class="text-xl font-bold text-orange-950">${currentMenu.name}</p>`;
+          document.getElementById('res-cat').textContent = currentMenu.category;
+          document.getElementById('res-name').textContent = currentMenu.name;
+          document.getElementById('res-meta').textContent = `฿${currentMenu.price} • ${currentMenu.time}`;
+          document.getElementById('random-result').classList.remove('hidden');
+          btn.disabled = false;
+        }
+      }, 70);
+    }
+
+    function pickQuiz(q, val, btn) {
+      quizAns[q] = val;
+      document.querySelectorAll(`.q${q}`).forEach(b => b.classList.remove('bg-orange-100', 'border-orange-500', 'font-semibold'));
+      btn.classList.add('bg-orange-100', 'border-orange-500', 'font-semibold');
+    }
+
+    function runQuiz() {
+      if (!quizAns[1] || !quizAns[2] || !quizAns[3]) return alert('กรุณาตอบให้ครบ 3 ข้อ');
+      const pool = getFiltered().map(m => {
+        let score = 0;
+        if (m.moods.includes(quizAns[1])) score += 3;
+        if (m.tags.includes(quizAns[2])) score += 3;
+        if (m.moods.includes(quizAns[3])) score += 2;
+        return { m, score: score + Math.random() };
+      }).sort((a, b) => b.score - a.score);
+
+      const best = pool[0].m;
+      const out = document.getElementById('quiz-output');
+      out.innerHTML = `
+        <div class="bg-orange-500 text-white p-4 rounded-2xl shadow">
+          <p class="text-xs opacity-90">เมนูที่เหมาะกับอารมณ์ของคุณที่สุดคือ...</p>
+          <h3 class="text-xl font-bold mt-1">${best.name}</h3>
+          <p class="text-xs text-orange-100">${best.category} • ฿${best.price}</p>
+          <button onclick="openDetail(${best.id})" class="mt-3 bg-white text-orange-600 font-bold text-xs px-4 py-2 rounded-xl">ดูสูตร & ร้านค้า</button>
+        </div>`;
+      out.classList.remove('hidden');
+    }
+
+    function setCatFilter(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => {
+        b.classList.remove('bg-orange-500', 'text-white');
+        b.classList.add('bg-white', 'text-gray-600');
+      });
+      btn.classList.add('bg-orange-500', 'text-white');
+      btn.classList.remove('bg-white', 'text-gray-600');
+      renderBrowse();
+    }
+
+    function renderBrowse() {
+      const q = document.getElementById('search-box').value.trim().toLowerCase();
+      let list = getFiltered();
+      if (currentCat !== 'all') list = list.filter(m => m.category === currentCat);
+      if (q) list = list.filter(m => (m.name + m.ingredients.join(' ')).toLowerCase().includes(q));
+
+      document.getElementById('browse-container').innerHTML = list.map(m => `
+        <div onclick="openDetail(${m.id})" class="bg-white p-3.5 rounded-2xl border border-orange-100 flex items-center justify-between cursor-pointer hover:border-orange-300">
+          <div>
+            <span class="text-[10px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded font-semibold">${m.category}</span>
+            <h4 class="text-sm font-bold text-gray-900 mt-1">${m.name}</h4>
+            <p class="text-[11px] text-gray-500">฿${m.price} • ${m.time}</p>
+          </div>
+          <span class="text-orange-500 font-bold">›</span>
+        </div>`).join('');
+    }
+
+    function openDetail(id) {
+      const m = menus.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('m-cat').textContent = m.category;
+      document.getElementById('m-title').textContent = m.name;
+      document.getElementById('m-meta').textContent = `฿${m.price} • ${m.time}`;
+      document.getElementById('m-maps').href = `https://www.google.com/maps/search/${encodeURIComponent(m.name + ' ใกล้ฉัน')}`;
+      document.getElementById('m-ings').innerHTML = m.ingredients.map(i => `<li><label class="flex items-center gap-2"><input type="checkbox" class="accent-orange-500"> ${i}</label></li>`).join('');
+      document.getElementById('m-steps').innerHTML = m.steps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetail() { document.getElementById('detail-modal').classList.add('hidden'); }
+    function openImportModal() { document.getElementById('import-modal').classList.remove('hidden'); }
+    function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
+
+    function saveImportedMenu() {
+      const lines = document.getElementById('import-text').value.trim().split('\n').filter(Boolean);
+      lines.forEach(line => {
+        const p = line.split('|').map(x => x.trim());
+        if (p.length >= 2) {
+          menus.unshift({
+            id: Date.now() + Math.random(),
+            name: p[0],
+            category: 'เมนูเพิ่มเอง',
+            mode: p[1] === 'ซื้อ' ? ['buy'] : p[1] === 'ทำเอง' ? ['cook'] : ['buy', 'cook'],
+            tags: p[2] ? p[2].split(',') : ['จานด่วน'],
+            moods: ['normal'],
+            price: 50,
+            time: '15 นาที',
+            ingredients: p[3] ? p[3].split(',') : ['วัตถุดิบตามชอบ'],
+            steps: p[4] ? p[4].split(',') : ['ปรุงตามชอบ']
+          });
+        }
+      });
+      localStorage.setItem('krd_v1_menus', JSON.stringify(menus));
+      document.getElementById('menu-count').textContent = getFiltered().length;
+      closeImportModal();
+      renderBrowse();
+    }
+  </script>
+</body>
+</html>
