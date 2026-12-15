@@ -1,3 +1,4 @@
+```javascript
 // ฐานข้อมูล 100 เมนูเน้นซื้อกิน / สั่งเดลิเวอรี (Halal 100%)
 const MENUS_BUY = [
   // --- 40 เมนูยอดฮิต (ร่วมกับฝั่งทำเอง) [ID 1 - 40] ---
@@ -18,7 +19,7 @@ const MENUS_BUY = [
   { id: 15, name: "ไข่เจียวชะอมกุ้งสด", category: "อาหารใต้", mode: ["buy", "cook"], tags: ["อาหารใต้", "ไม่เผ็ด"], moods: ["normal"], price: 55, time: "10 นาที", cal: 490, mealTimes: ["lunch", "dinner"] },
   { id: 16, name: "ไก่ต้มขมิ้นสมุนไพร", category: "อาหารใต้", mode: ["buy", "cook"], tags: ["อาหารใต้", "ไม่เผ็ด", "คลีน"], moods: ["tired", "rainy"], price: 60, time: "15 นาที", cal: 390, mealTimes: ["lunch", "dinner"] },
   { id: 17, name: "ผัดสะตอกะปิกุ้งสด", category: "อาหารใต้", mode: ["buy", "cook"], tags: ["อาหารใต้", "เผ็ด", "ยอดฮิต"], moods: ["happy", "hungry"], price: 85, time: "10 นาที", cal: 520, mealTimes: ["lunch", "dinner"] },
-  { id: 18, name: "ต้มส้มปลากระบอกส้มแขก", category: "อาหารใต้", mode: ["buy", "cook"], tags: ["อาหารใต้", "ไม่เผ็ด", "คลีน"], moods: ["tired"], price: 70, time: "15 นาที", cal: 310, mealTimes: ["lunch", "dinner"] },
+  { id: 18, name: "ต้มส้มปลากะบอกส้มแขก", category: "อาหารใต้", mode: ["buy", "cook"], tags: ["อาหารใต้", "ไม่เผ็ด", "คลีน"], moods: ["tired"], price: 70, time: "15 นาที", cal: 310, mealTimes: ["lunch", "dinner"] },
   { id: 19, name: "ยำมะม่วงเบาปลากรอบ", category: "อาหารใต้", mode: ["buy", "cook"], tags: ["อาหารใต้", "เผ็ด", "คลีน"], moods: ["hot", "stressed"], price: 50, time: "10 นาที", cal: 280, mealTimes: ["lunch", "dinner"] },
   { id: 20, name: "ก๋วยเตี๋ยวคั่วไก่กระทะร้อน", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "ไม่เผ็ด", "ยอดฮิต"], moods: ["hungry"], price: 55, time: "10 นาที", cal: 560, mealTimes: ["lunch", "dinner"] },
   { id: 21, name: "ผัดซีอิ๊วเส้นใหญ่ไก่", category: "เมนูเส้น", mode: ["buy", "cook"], tags: ["เมนูเส้น", "ไม่เผ็ด", "จานด่วน"], moods: ["tired", "normal"], price: 50, time: "10 นาที", cal: 580, mealTimes: ["lunch", "dinner"] },
@@ -104,3 +105,4 @@ const MENUS_BUY = [
   { id: 99, name: "ชามะนาวสดเย็นดับกระหาย", category: "ของหวานและเครื่องดื่ม", mode: ["buy"], tags: ["ของหวาน", "ประหยัด"], moods: ["hot"], price: 30, time: "3 นาที", cal: 120, mealTimes: ["morning", "lunch", "dinner"] },
   { id: 100, name: "น้ำส้มคั้นสดพร้อมเกล็ดส้ม", category: "ของหวานและเครื่องดื่ม", mode: ["buy"], tags: ["ของหวาน", "คลีน"], moods: ["hot"], price: 40, time: "3 นาที", cal: 130, mealTimes: ["morning", "lunch"] }
 ];
+```
