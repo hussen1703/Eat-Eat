@@ -161,7 +161,7 @@
         <div id="slot-display" class="min-h-[64px] flex items-center justify-center">
           <p class="text-xl sm:text-2xl font-bold text-orange-900">พร้อมแล้วกดปุ่มสุ่มเลย!</p>
         </div>
-        <p id="slot-subtext" class="text-xs text-orange-700 mt-1">มีเมนูตรงเงื่อนไข <span id="available-count" class="font-bold text-base text-orange-600">100</span> เมนู</p>
+        <p id="slot-subtext" class="text-xs text-orange-700 mt-1">มีเมนูตรงเงื่อนไข <span id="available-count" class="font-bold text-base text-orange-600">160</span> เมนู</p>
 
         <button onclick="spinRandomMenu()" id="btn-spin" class="mt-5 w-full sm:w-auto bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold text-base px-8 py-3.5 rounded-2xl shadow-lg shadow-orange-500/30 active:scale-95 transition cursor-pointer">
           🎲 สุ่มเมนูเลย!
@@ -400,9 +400,9 @@
             <h3 class="font-bold text-sm text-gray-800">🍳 สูตรทำเอง & ผู้ช่วยในครัว</h3>
             <div class="flex items-center gap-1.5">
               <div class="bg-orange-100 p-0.5 rounded-lg flex text-[11px] font-semibold">
-                <button onclick="setServingMultiplier(1)" class="srv-btn px-2 py-1 rounded-md bg-orange-500 text-white">1 ที่</button>
-                <button onclick="setServingMultiplier(2)" class="srv-btn px-2 py-1 rounded-md text-orange-800">2 ที่</button>
-                <button onclick="setServingMultiplier(4)" class="srv-btn px-2 py-1 rounded-md text-orange-800">4 ที่</button>
+                <button onclick="setServingMultiplier(1, this)" data-srv="1" class="srv-btn px-2 py-1 rounded-md bg-orange-500 text-white">1 ที่</button>
+                <button onclick="setServingMultiplier(2, this)" data-srv="2" class="srv-btn px-2 py-1 rounded-md text-orange-800">2 ที่</button>
+                <button onclick="setServingMultiplier(4, this)" data-srv="4" class="srv-btn px-2 py-1 rounded-md text-orange-800">4 ที่</button>
               </div>
               <button onclick="toggleWakeLock()" id="btn-wakelock" class="bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg text-[11px] font-medium border border-gray-200 cursor-pointer">📱 กันจอดับ: ปิด</button>
             </div>
@@ -563,6 +563,7 @@
             if (!item.mode.includes('cook')) item.mode.push('cook');
             if (m.ingredients && m.ingredients.length) item.ingredients = m.ingredients;
             if (m.steps && m.steps.length) item.steps = m.steps;
+            if (m.substitutes) item.substitutes = m.substitutes;
           } else {
             map.set(m.id, { ...m, mode: m.mode || ['cook'] });
           }
@@ -576,15 +577,34 @@
 
     const BASE_MENUS = buildMasterMenus();
 
-    // บังคับดึงใหม่ถ้าในเครื่องจำค่าว่าง 0 เมนูไว้
+    // ซิงก์เมนูทั้งหมดจาก BASE_MENUS (160 เมนู) พร้อมรักษาเมนูที่ผู้ใช้เพิ่มเองใน localStorage
     let storedMenus = null;
     try {
       storedMenus = JSON.parse(localStorage.getItem('krd_menus_v3'));
     } catch(e) {}
 
-    let menus = (Array.isArray(storedMenus) && storedMenus.length > 0) 
-                ? storedMenus 
-                : [...BASE_MENUS];
+    let menus = [];
+    if (Array.isArray(storedMenus) && storedMenus.length > 0) {
+      const baseIdSet = new Set(BASE_MENUS.map(b => b.id));
+      const storedMap = new Map(storedMenus.map(m => [m.id, m]));
+      const customMenus = storedMenus.filter(m => !baseIdSet.has(m.id));
+      const syncedBase = BASE_MENUS.map(base => {
+        const saved = storedMap.get(base.id);
+        if (!saved) return { ...base };
+        return {
+          ...base,
+          ...saved,
+          name: base.name,
+          mode: base.mode,
+          substitutes: saved.substitutes || base.substitutes,
+          ingredients: (saved.ingredients && saved.ingredients.length) ? saved.ingredients : base.ingredients,
+          steps: (saved.steps && saved.steps.length) ? saved.steps : base.steps
+        };
+      });
+      menus = [...customMenus, ...syncedBase];
+    } else {
+      menus = [...BASE_MENUS];
+    }
 
     localStorage.setItem('krd_menus_v3', JSON.stringify(menus));
 
@@ -789,7 +809,7 @@
 
         if (allergies.includes('no-spicy') && (m.tags || []).includes('เผ็ด')) return false;
         if (allergies.includes('no-seafood') && /กุ้ง|ปลาหมึก|ปู|หอย|ทะเล/.test(textAll)) return false;
-        if (allergies.includes('no-beef') && (/เนื้อ|หางวัว/.test(textAll.replace(/เนื้อไก่|เนื้อปลา|เนื้อน่อง|เนื้อเนียน|เนื้อนุ่ม/g, '')))) return false;
+        if (allergies.includes('no-beef') && (/เนื้อ|หางวัว/.test(textAll.replace(/เนื้อไก่|เนื้อปลา|เนื้อน่อง|เนื้อเนียน|เนื้อนุ่ม|เนื้อปู|เนื้อกุ้ง|เนื้อเป็ด/g, '')))) return false;
         if (allergies.includes('no-nuts') && /ถั่ว|เม็ดมะม่วง/.test(textAll)) return false;
 
         if (lockIng && !matchesIngredientLock(m, lockIng)) return false;
@@ -969,10 +989,25 @@
         return;
       }
       const pool = getFilteredMenus();
+      const box = document.getElementById('quiz-result-box');
+      if (pool.length === 0) {
+        box.innerHTML = `
+          <div class="bg-white p-5 rounded-2xl border border-orange-100 text-center space-y-3">
+            <div class="text-3xl">🍽️</div>
+            <p class="text-xs font-semibold text-gray-600">ไม่พบเมนูที่ตรงกับตัวกรองปัจจุบัน ลองล้างตัวกรองก่อนนะครับ</p>
+            <button onclick="resetAllGlobalFilters(); submitMoodQuiz();" class="bg-orange-500 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">ล้างตัวกรองแล้ววิเคราะห์ใหม่</button>
+          </div>`;
+        box.classList.remove('hidden');
+        return;
+      }
+
       const scored = pool.map(m => {
         let score = 0;
         if ((m.moods || []).includes(quizAnswers[1])) score += 3;
-        if ((m.tags || []).includes(quizAnswers[2]) || (m.category || '').includes(quizAnswers[2])) score += 3;
+        const isTasteMatch = quizAnswers[2] === 'นัวกะทิ'
+          ? /กะทิ|มัสมั่น|พะแนง|ข้าวซอย|กอและ|บวชชี|บัวลอย|น้ำยาปู|ขนมครก|ลอดช่อง|ทับทิมกรอบ/.test(m.name + ' ' + (m.ingredients || []).join(' '))
+          : ((m.tags || []).includes(quizAnswers[2]) || (m.category || '').includes(quizAnswers[2]));
+        if (isTasteMatch) score += 3;
         if ((m.moods || []).includes(quizAnswers[3])) score += 2;
         score += Math.random();
         return { menu: m, score };
@@ -986,7 +1021,6 @@
         hungry: 'ท้องร้องแล้ว! จัดจานนี้เลย อร่อยไวทันใจแน่นอน ⚡'
       };
 
-      const box = document.getElementById('quiz-result-box');
       box.innerHTML = `
         <div class="bg-gradient-to-r from-orange-500 to-amber-500 text-white p-4 rounded-2xl shadow-md">
           <p class="text-xs opacity-90">${messages[quizAnswers[1]] || 'ขอให้อร่อยกับมื้อนี้นะครับ'}</p>
@@ -995,6 +1029,7 @@
           <p class="text-xs text-orange-100 mt-0.5">${top3[0].category} • ฿${top3[0].price} • ${top3[0].time}</p>
           <button onclick="openMenuDetail(${top3[0].id})" class="mt-3 bg-white text-orange-600 font-bold text-xs px-4 py-2 rounded-xl shadow-xs cursor-pointer">ดูสูตร & ค้นหาร้าน</button>
         </div>
+        ${top3.length > 1 ? `
         <div class="bg-white p-3.5 rounded-2xl border border-orange-100 space-y-2">
           <p class="text-xs font-bold text-gray-700">✨ ตัวเลือกสำรองที่เข้ากัน:</p>
           ${top3.slice(1).map(m => `
@@ -1006,7 +1041,7 @@
               <span class="text-orange-500 text-xs font-bold">ดู ›</span>
             </div>
           `).join('')}
-        </div>
+        </div>` : ''}
       `;
       box.classList.remove('hidden');
     }
@@ -1185,6 +1220,15 @@
       renderFridgeResults();
     }
 
+    function matchesFridgeIngredient(ingText, ing) {
+      if (ing === 'ไก่') return ingText.replace(/ไข่ไก่/g, '').includes('ไก่');
+      if (ing === 'ปลา') {
+        const clean = ingText.replace(/น้ำปลา|ปลาหมึก/g, '');
+        return clean.includes('ปลา') || clean.includes('ทูน่า');
+      }
+      return ingText.includes(ing);
+    }
+
     function renderFridgeResults() {
       const box = document.getElementById('fridge-results');
       if (selectedFridgeIngs.length === 0) {
@@ -1193,7 +1237,7 @@
       }
       const cookable = getFilteredMenus().filter(m => m.mode && m.mode.includes('cook')).map(m => {
         const ingText = (m.ingredients || []).join(' ');
-        const matched = selectedFridgeIngs.filter(i => ingText.includes(i));
+        const matched = selectedFridgeIngs.filter(i => matchesFridgeIngredient(ingText, i));
         return { menu: m, matchCount: matched.length, total: (m.ingredients || []).length };
       }).filter(x => x.matchCount > 0).sort((a, b) => b.matchCount - a.matchCount);
 
@@ -1332,6 +1376,12 @@
       if (!m) return;
       currentDetailMenu = m;
       servingMultiplier = 1;
+      document.querySelectorAll('.srv-btn').forEach(b => {
+        const isOne = b.dataset.srv === '1';
+        b.classList.toggle('bg-orange-500', isOne);
+        b.classList.toggle('text-white', isOne);
+        b.classList.toggle('text-orange-800', !isOne);
+      });
 
       document.getElementById('modal-cat').textContent = m.category;
       document.getElementById('modal-title').textContent = m.name;
@@ -1414,33 +1464,42 @@
       }
     }
 
-    function setServingMultiplier(mult) {
+    function setServingMultiplier(mult, btn) {
       servingMultiplier = mult;
       document.querySelectorAll('.srv-btn').forEach(b => {
         b.classList.remove('bg-orange-500', 'text-white');
         b.classList.add('text-orange-800');
       });
-      event.target.classList.add('bg-orange-500', 'text-white');
-      event.target.classList.remove('text-orange-800');
+      const target = btn || (typeof event !== 'undefined' ? event.target : null);
+      if (target) {
+        target.classList.add('bg-orange-500', 'text-white');
+        target.classList.remove('text-orange-800');
+      }
       renderRecipeDetails();
     }
 
     function renderRecipeDetails() {
       const m = currentDetailMenu;
-      document.getElementById('modal-ingredients').innerHTML = (m.ingredients || []).map(ing => {
-        const scaled = ing.replace(/(\d+(\.\d+)?)/g, match => {
-          const val = parseFloat(match) * servingMultiplier;
-          return Number.isInteger(val) ? val : val.toFixed(1);
-        });
-        return `<li class="flex items-center gap-2"><input type="checkbox" class="accent-orange-500"> <span>${scaled}</span></li>`;
-      }).join('');
+      const ings = m.ingredients || [];
+      document.getElementById('modal-ingredients').innerHTML = ings.length > 0
+        ? ings.map(ing => {
+            const scaled = ing.replace(/(\d+(\.\d+)?)/g, match => {
+              const val = parseFloat(match) * servingMultiplier;
+              return Number.isInteger(val) ? val : val.toFixed(1);
+            });
+            return `<li class="flex items-center gap-2"><input type="checkbox" class="accent-orange-500"> <span>${scaled}</span></li>`;
+          }).join('')
+        : '<li class="text-gray-400">ไม่มีรายการวัตถุดิบ (เมนูนี้เน้นซื้อกิน)</li>';
 
       document.getElementById('modal-substitutes').innerHTML = m.substitutes ? `💡 <strong>เคล็ดลับ/วัตถุดิบทดแทน:</strong> ${m.substitutes}` : '';
 
-      document.getElementById('modal-steps').innerHTML = (m.steps || []).map(st => {
-        const linked = st.replace(/(\d+)\s*นาที/g, `<button onclick="startTimer($1)" class="bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded underline cursor-pointer">⏱️ $1 นาที</button>`);
-        return `<li class="pl-1">${linked}</li>`;
-      }).join('');
+      const steps = m.steps || [];
+      document.getElementById('modal-steps').innerHTML = steps.length > 0
+        ? steps.map(st => {
+            const linked = st.replace(/(\d+)\s*นาที/g, `<button onclick="startTimer($1)" class="bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded underline cursor-pointer">⏱️ $1 นาที</button>`);
+            return `<li class="pl-1">${linked}</li>`;
+          }).join('')
+        : '<li class="list-none text-gray-400">เมนูนี้เน้นซื้อกิน ยังไม่มีขั้นตอนการทำ</li>';
     }
 
     function startTimer(mins) {
