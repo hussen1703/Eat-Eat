@@ -54,7 +54,7 @@
 </head>
 <body class="min-h-screen flex justify-center items-start text-gray-800 md:py-6">
 
-    <!-- Responsive Container: มือถือ (max-w-md), แท็บเล็ต (max-w-2xl), คอมพิวเตอร์ (max-w-4xl) -->
+    <!-- Responsive Container -->
     <div class="w-full max-w-md md:max-w-2xl lg:max-w-4xl bg-cream min-h-screen md:min-h-[820px] md:rounded-[2.5rem] md:shadow-2xl md:border-4 md:border-orange-100/80 flex flex-col relative overflow-hidden transition-all duration-300">
 
         <!-- ========================================== -->
@@ -73,12 +73,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button onclick="openContextModal()" class="relative bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-xs transition flex items-center gap-1">
-                        <span>⚙️</span> <span class="hidden sm:inline">ตัวกรอง</span>
-                    </button>
-                    <button onclick="openImportModal()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-xs transition flex items-center gap-1">
-                        <span>➕</span> <span class="hidden sm:inline">สูตรอาหาร</span>
-                    </button>
+                    <span id="data-source-badge" class="text-[10px] bg-white/20 text-white px-2.5 py-1 rounded-full font-medium">โหลด menus.js</span>
                 </div>
             </div>
 
@@ -105,10 +100,9 @@
             <!-- TAB 1: สุ่มเมนู (Adaptive Mobile & Desktop) -->
             <!-- ========================================== -->
             <section id="tab-random" class="tab-content">
-                <!-- เลย์เอาต์: มือถือเรียงแนวตั้ง / จอคอม-ไอแพดแยก 2 คอลัมน์ (Dashboard) -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                     
-                    <!-- คอลัมน์ที่ 1: ตั้งค่าและแท็ก (ซ้ายมือบน PC) -->
+                    <!-- ส่วนตั้งค่า & แท็กหมวดหมู่ -->
                     <div class="md:col-span-5 bg-white p-4 rounded-3xl border border-orange-100 shadow-xs space-y-3">
                         <div class="flex items-center justify-between gap-1 flex-wrap">
                             <label class="flex items-center gap-1.5 text-xs font-semibold text-gray-700 cursor-pointer select-none">
@@ -136,11 +130,11 @@
                         </div>
                     </div>
 
-                    <!-- คอลัมน์ที่ 2: สล็อตและผลลัพธ์ (ขวามือบน PC) -->
+                    <!-- ส่วนกล่องสุ่ม & แสดงผลลัพธ์ -->
                     <div class="md:col-span-7 space-y-3">
                         <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md shadow-orange-100/60 border border-orange-100 text-center relative overflow-hidden min-h-[260px] flex flex-col justify-center items-center">
                             
-                            <!-- ตัวนับเมนูแบบเรียลไทม์ (เหมือนรูป 1) -->
+                            <!-- ตัวนับเมนูแบบเรียลไทม์ -->
                             <div class="absolute top-3.5 right-3.5 text-xs font-medium text-gray-400 bg-gray-50 px-3 py-1 rounded-full border border-gray-100" id="random-pool-count">
                                 ตัวเลือก 100 เมนู
                             </div>
@@ -149,7 +143,7 @@
                             <div id="random-idle" class="space-y-2 py-4">
                                 <div class="text-5xl sm:text-6xl animate-float">🎰</div>
                                 <h2 class="text-base sm:text-lg font-bold text-gray-800">วันนี้ฝากท้องไว้กับดวง!</h2>
-                                <p class="text-xs text-gray-500 max-w-[240px] mx-auto">เลือกเงื่อนไขฝั่งซ้าย แล้วกดปุ่มสุ่มได้เลย</p>
+                                <p class="text-xs text-gray-500 max-w-[240px] mx-auto">เลือกเงื่อนไขด้านบน แล้วกดปุ่มสุ่มได้เลย</p>
                             </div>
 
                             <!-- สเตตัสกำลังหมุน -->
@@ -164,10 +158,10 @@
                                 <div class="inline-block bg-orange-100 text-brand-600 text-xs font-bold px-3 py-0.5 rounded-full mb-1">
                                     🎉 เมนูผู้โชคดีได้แก่!
                                 </div>
-                                <div class="text-6xl my-2" id="res-emoji">🐟</div>
-                                <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug" id="res-name">ยำขนมจีนปลาทูทอด</h2>
+                                <div class="text-6xl my-2" id="res-emoji">🍛</div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 leading-snug" id="res-name">ชื่อเมนู</h2>
                                 <div class="flex justify-center items-center gap-2 text-xs sm:text-sm text-gray-500 my-1.5" id="res-meta">
-                                    <span>💰 50-65 บาท</span><span>•</span><span>⏱️ 15 นาที</span>
+                                    <span>💰 50 บาท</span><span>•</span><span>⏱️ 15 นาที</span>
                                 </div>
                                 <div class="flex flex-wrap justify-center gap-1.5 mb-4" id="res-tags"></div>
 
@@ -201,7 +195,7 @@
                     <span class="text-2xl">🔮</span>
                     <div>
                         <h3 class="font-bold text-xs sm:text-sm text-gray-800">ทายใจมื้ออาหารตามอารมณ์</h3>
-                        <p class="text-[11px] text-gray-500">ตอบ 3 คำถามสั้นๆ เพื่อให้ระบบเลือกเมนูที่ตรงใจที่สุด</p>
+                        <p class="text-[11px] text-gray-500">ตอบ 2 คำถามสั้นๆ เพื่อให้ระบบวิเคราะห์เมนูที่เข้ากับคุณ</p>
                     </div>
                 </div>
 
@@ -209,30 +203,20 @@
                     <div class="bg-white p-4 rounded-2xl border border-orange-100">
                         <p class="font-semibold text-xs sm:text-sm text-gray-800 mb-2">1. วันนี้อารมณ์และพลังงานเป็นอย่างไร?</p>
                         <div class="grid grid-cols-2 gap-2 text-xs">
-                            <button onclick="selectQuizAnswer(1, 'tired')" data-val="tired" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">😴 เหนื่อยล้า อยากฮีลใจ</button>
-                            <button onclick="selectQuizAnswer(1, 'stressed')" data-val="stressed" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🤯 เครียด อยากกินแซ่บ</button>
-                            <button onclick="selectQuizAnswer(1, 'happy')" data-val="happy" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🥳 แฮปปี้ อยากฉลอง</button>
-                            <button onclick="selectQuizAnswer(1, 'rush')" data-val="rush" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">⚡ รีบด่วน เวลาจำกัด</button>
+                            <button onclick="selectQuizAnswer(1, 'tired')" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left">😴 เหนื่อยล้า อยากฮีลใจ</button>
+                            <button onclick="selectQuizAnswer(1, 'stressed')" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left">🤯 เครียด อยากกินแซ่บ</button>
+                            <button onclick="selectQuizAnswer(1, 'happy')" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left">🥳 แฮปปี้ อยากฉลอง</button>
+                            <button onclick="selectQuizAnswer(1, 'hungry')" class="quiz-opt-1 p-2.5 rounded-xl border border-gray-200 text-left">⚡ หิวจัด จานด่วนทันใจ</button>
                         </div>
                     </div>
 
                     <div class="bg-white p-4 rounded-2xl border border-orange-100">
                         <p class="font-semibold text-xs sm:text-sm text-gray-800 mb-2">2. กำลังโหยหารสชาติแนวไหน?</p>
                         <div class="grid grid-cols-2 gap-2 text-xs">
-                            <button onclick="selectQuizAnswer(2, 'spicy')" data-val="spicy" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🌶️ เผ็ดจัดจ้าน</button>
-                            <button onclick="selectQuizAnswer(2, 'rich')" data-val="rich" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🥥 นัวกะทิ กลมกล่อม</button>
-                            <button onclick="selectQuizAnswer(2, 'sweet')" data-val="sweet" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🍨 หวานสดชื่น</button>
-                            <button onclick="selectQuizAnswer(2, 'light')" data-val="light" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🥗 จืดสบายท้อง</button>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-2xl border border-orange-100">
-                        <p class="font-semibold text-xs sm:text-sm text-gray-800 mb-2">3. สภาพอากาศหรือเวลาตอนนี้?</p>
-                        <div class="grid grid-cols-2 gap-2 text-xs">
-                            <button onclick="selectQuizAnswer(3, 'hot')" data-val="hot" class="quiz-opt-3 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">☀️ ร้อนจัด</button>
-                            <button onclick="selectQuizAnswer(3, 'rainy')" data-val="rainy" class="quiz-opt-3 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🌧️ ฝนตก/อากาศเย็น</button>
-                            <button onclick="selectQuizAnswer(3, 'latenight')" data-val="latenight" class="quiz-opt-3 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🌙 มื้อดึก</button>
-                            <button onclick="selectQuizAnswer(3, 'chill')" data-val="chill" class="quiz-opt-3 p-2.5 rounded-xl border border-gray-200 text-left hover:border-brand-400">🍃 ปกติชิลๆ</button>
+                            <button onclick="selectQuizAnswer(2, 'เผ็ด')" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left">🌶️ เผ็ดจัดจ้าน</button>
+                            <button onclick="selectQuizAnswer(2, 'นัวกะทิ')" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left">🥥 นัวกะทิ กลมกล่อม</button>
+                            <button onclick="selectQuizAnswer(2, 'ของหวาน')" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left">🍨 หวานสดชื่น</button>
+                            <button onclick="selectQuizAnswer(2, 'ไม่เผ็ด')" class="quiz-opt-2 p-2.5 rounded-xl border border-gray-200 text-left">🍲 รสละมุน สบายท้อง</button>
                         </div>
                     </div>
 
@@ -249,37 +233,21 @@
             </section>
 
             <!-- ========================================== -->
-            <!-- TAB 3: ตัดช้อยส์ (BATTLE)                  -->
-            <!-- ========================================== -->
-            <section id="tab-battle" class="tab-content hidden space-y-3 max-w-xl mx-auto">
-                <div class="bg-white p-5 rounded-3xl border border-orange-100 shadow-xs text-center space-y-3">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-bold text-brand-600 bg-orange-50 px-3 py-1 rounded-full" id="battle-round-title">รอบเลือกคู่ที่ใช่</span>
-                        <button onclick="initBattle()" class="text-xs text-gray-400 hover:text-brand-500 underline">เริ่มใหม่</button>
-                    </div>
-                    <p class="text-xs text-gray-500">แตะเมนูที่อยากกินมากกว่าในคู่นี้!</p>
-                    <div id="battle-arena" class="grid grid-cols-2 gap-3 items-stretch"></div>
-                    <div id="battle-winner" class="hidden space-y-3 py-2 animate-pop"></div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- TAB 4: ค้นหา & เคลียร์ตู้เย็น               -->
+            <!-- TAB 3: ค้นหาเมนูทั้งหมด                    -->
             <!-- ========================================== -->
             <section id="tab-browse" class="tab-content hidden space-y-3">
                 <div class="relative max-w-xl mx-auto">
                     <span class="absolute inset-y-0 left-3.5 flex items-center text-gray-400 text-xs sm:text-sm">🔍</span>
-                    <input type="text" id="search-input" oninput="renderBrowseList()" placeholder="พิมพ์ชื่อเมนู หรือวัตถุดิบ (เช่น ไข่, กะทิ)..." class="w-full bg-white pl-9 pr-3 py-2.5 rounded-2xl border border-orange-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-xs">
+                    <input type="text" id="search-input" oninput="renderBrowseList()" placeholder="พิมพ์ชื่อเมนู, วัตถุดิบ (เช่น กะเพรา, ไก่, เส้น, สะตอ)..." class="w-full bg-white pl-9 pr-3 py-2.5 rounded-2xl border border-orange-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 shadow-xs">
                 </div>
                 <div class="flex justify-between items-center text-xs text-gray-500 px-1 max-w-xl mx-auto">
                     <span id="browse-count">พบ 0 เมนู</span>
                 </div>
-                <!-- แสดง 1 คอลัมน์บนมือถือ / 2 คอลัมน์บนไอแพดและคอมพิวเตอร์ -->
                 <div id="browse-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </section>
 
             <!-- ========================================== -->
-            <!-- TAB 5: ของฉัน (PERSONAL HUB)               -->
+            <!-- TAB 4: ของฉัน (PERSONAL HUB)               -->
             <!-- ========================================== -->
             <section id="tab-personal" class="tab-content hidden space-y-3 max-w-xl mx-auto">
                 <div class="bg-white p-4 rounded-2xl border border-orange-100 shadow-xs space-y-3">
@@ -291,7 +259,7 @@
         </main>
 
         <!-- ========================================== -->
-        <!-- BOTTOM NAVIGATION BAR (Responsive Dock)    -->
+        <!-- BOTTOM NAVIGATION BAR                      -->
         <!-- ========================================== -->
         <nav class="bg-white/95 backdrop-blur-md border-t border-orange-100 px-3 py-2 flex justify-around items-center absolute bottom-0 w-full z-20 md:rounded-t-3xl shadow-[0_-4px_25px_rgba(0,0,0,0.06)]">
             <button onclick="switchTab('random')" id="nav-random" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 rounded-2xl text-brand-600 bg-orange-50 font-semibold transition">
@@ -301,10 +269,6 @@
             <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 rounded-2xl text-gray-400 hover:text-gray-600 font-medium transition">
                 <span class="text-lg sm:text-xl">🔮</span>
                 <span class="text-[10px] sm:text-xs">ทายใจ</span>
-            </button>
-            <button onclick="switchTab('battle')" id="nav-battle" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 rounded-2xl text-gray-400 hover:text-gray-600 font-medium transition">
-                <span class="text-lg sm:text-xl">⚔️</span>
-                <span class="text-[10px] sm:text-xs">ตัดช้อยส์</span>
             </button>
             <button onclick="switchTab('browse')" id="nav-browse" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 rounded-2xl text-gray-400 hover:text-gray-600 font-medium transition">
                 <span class="text-lg sm:text-xl">📖</span>
@@ -317,7 +281,7 @@
         </nav>
 
         <!-- ========================================== -->
-        <!-- MODAL: รายละเอียดเมนู (DETAIL MODAL)        -->
+        <!-- MODAL: รายละเอียดเมนู                       -->
         <!-- ========================================== -->
         <div id="detail-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-cream w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-pop">
@@ -333,7 +297,6 @@
                 </div>
 
                 <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
-                    <!-- Fav Button -->
                     <div class="flex gap-2">
                         <button onclick="toggleFavoriteCurrent()" id="btn-modal-fav" class="flex-1 py-2.5 rounded-xl border border-orange-200 bg-white font-semibold text-brand-600 flex items-center justify-center gap-1 shadow-xs cursor-pointer">
                             <span id="modal-fav-icon">🤍</span> บันทึกเมนูโปรด
@@ -354,6 +317,7 @@
                         <div class="bg-white p-3.5 rounded-2xl border border-orange-100">
                             <h4 class="font-bold text-gray-800 mb-2">🧺 วัตถุดิบ</h4>
                             <ul id="modal-ingredients" class="space-y-1.5 text-gray-700"></ul>
+                            <div id="modal-substitutes" class="mt-2 text-[11px] text-amber-700 bg-amber-50 p-2 rounded-xl"></div>
                         </div>
                         <div class="bg-white p-3.5 rounded-2xl border border-orange-100">
                             <h4 class="font-bold text-gray-800 mb-2">👨‍🍳 วิธีทำ</h4>
@@ -370,22 +334,12 @@
         </div>
     </div>
 
-    <!-- เชื่อมโยงข้อมูลเมนู menus.js บนโฮสต์ Render -->
+    <!-- 1. ดึงข้อมูลจากไฟล์ภายนอก menus.js ก่อนเป็นอันดับแรก -->
     <script src="menus.js"></script>
 
+    <!-- 2. ตรวจสอบการโหลดข้อมูล และรันระบบหน้าเว็บ -->
     <script>
-        // ========================================================
-        // DATA ENGINE (พร้อม Fallback กันข้อผิดพลาด)
-        // ========================================================
-        const FALLBACK_MENUS = [
-            { id: 1, name: "ผัดกะเพราไก่สับไข่ดาว", emoji: "🍛", mode: ["buy", "cook"], tags: ["จานเดียว", "ยอดฮิต", "เผ็ด"], price: "50-65 บาท", time: "15 นาที", ingredients: ["เนื้อไก่สับ 150 กรัม", "ใบกะเพรา", "พริกกระเทียมโขลก", "ไข่ไก่ 1 ฟอง"], steps: ["ทอดไข่ดาวให้กรอบ", "ผัดพริกกระเทียมกับเนื้อไก่สับ", "ใส่ใบกะเพราตักราดข้าว"] },
-            { id: 2, name: "ยำขนมจีนปลาทูทอด", emoji: "🐟", mode: ["buy", "cook"], tags: ["เมนูเส้น", "เผ็ด"], price: "50-65 บาท", time: "15 นาที", ingredients: ["เส้นขนมจีน", "ปลาทูทอดแกะเนื้อ 1 ตัว", "พริกป่น น้ำมะนาว น้ำปลา", "ถั่วฝักยาวซอย"], steps: ["ผสมน้ำยำรสแซ่บ", "คลุกเคล้าเส้นขนมจีนและปลาทูทอด", "โรยผักซอยพร้อมเสิร์ฟ"] },
-            { id: 3, name: "ข้าวหมกไก่ + อาจาด", emoji: "🍗", mode: ["buy", "cook"], tags: ["จานเดียว", "ไม่เผ็ด", "อาหารใต้"], price: "55-75 บาท", time: "35 นาที", ingredients: ["น่องไก่ 1 ชิ้น", "ข้าวสารหอมมะลิ", "ผงกะหรี่และขมิ้น", "หอมเจียว"], steps: ["หมักไก่กับเครื่องเทศ", "หุงข้าวพร้อมเนื้อไก่", "โรยหอมเจียวเสิร์ฟพร้อมน้ำจิ้ม"] },
-            { id: 4, name: "บะหมี่ต้มยำกุ้งน้ำข้น", emoji: "🍜", mode: ["buy", "cook"], tags: ["เมนูเส้น", "เผ็ด", "ยอดฮิต"], price: "60-80 บาท", time: "15 นาที", ingredients: ["บะหมี่กึ่งสำเร็จรูปหรือเส้นบะหมี่", "กุ้งสด 4 ตัว", "น้ำพริกเผา นมสด", "มะนาว"], steps: ["ต้มน้ำซุปต้มยำใส่กุ้ง", "ลวกเส้นบะหมี่ใส่ชาม", "ราดน้ำต้มยำร้อนๆ"] },
-            { id: 5, name: "ชาชักปักษ์ใต้เย็น", emoji: "🧋", mode: ["buy", "cook"], tags: ["ของหวาน/เครื่องดื่ม", "ไม่เผ็ด", "อาหารใต้"], price: "25-35 บาท", time: "5 นาที", ingredients: ["ผงชาใต้แท้", "นมข้นหวาน", "นมสด"], steps: ["ชงชาใต้เข้มข้น", "เติมนมข้นหวานชักให้เกิดฟอง", "เทใส่น้ำแข็งเย็นชื่นใจ"] },
-            { id: 6, name: "ไก่ทอดหาดใหญ่ + ข้าวเหนียว", emoji: "🍗", mode: ["buy", "cook"], tags: ["อาหารใต้", "ไม่เผ็ด", "ยอดฮิต"], price: "50-70 บาท", time: "25 นาที", ingredients: ["น่องสะโพกไก่", "กระเทียมพริกไทยลูกผักชี", "หอมแดงเจียว"], steps: ["หมักไก่ข้ามคืน", "ทอดไฟกลางจนเหลืองกรอบ", "โรยหอมเจียวแน่นๆ"] }
-        ];
-
+        // แท็กปุ่มด้านบนสำหรับกรอง
         const FILTER_TAGS = [
             "ไม่เผ็ด", "อาหารใต้", "ของหวาน/เครื่องดื่ม", "จานเดียว",
             "เมนูเส้น", "ประหยัด/สิ้นเดือน", "คลีน", "มื้อดึก", "เผ็ด", "ยอดฮิต"
@@ -398,11 +352,44 @@
         let currentRandom = null;
         let activeDetailId = null;
 
+        // ฟังก์ชันช่วยเติม Emoji และจัดรูปแบบราคาอัตโนมัติ
+        function enrichMenu(m) {
+            let emoji = m.emoji;
+            if (!emoji) {
+                const name = m.name || '';
+                const cat = m.category || '';
+                if (name.includes('ไก่')) emoji = '🍗';
+                else if (name.includes('เนื้อ') || name.includes('วัว')) emoji = '🥩';
+                else if (name.includes('กุ้ง')) emoji = '🦐';
+                else if (name.includes('ปลาหมึก')) emoji = '🦑';
+                else if (name.includes('ปลา')) emoji = '🐟';
+                else if (name.includes('ปู')) emoji = '🦀';
+                else if (name.includes('ไข่')) emoji = '🍳';
+                else if (cat.includes('เส้น') || name.includes('ก๋วยเตี๋ยว') || name.includes('บะหมี่')) emoji = '🍜';
+                else if (cat.includes('ของหวาน') || cat.includes('เครื่องดื่ม')) emoji = '🍨';
+                else emoji = '🍛';
+            }
+            return {
+                ...m,
+                emoji: emoji,
+                price: typeof m.price === 'number' ? `${m.price} บาท` : (m.price || '50-60 บาท'),
+                time: m.time || '15 นาที',
+                tags: m.tags || ['ยอดฮิต'],
+                ingredients: m.ingredients || ['วัตถุดิบตามความเหมาะสม'],
+                steps: m.steps || ['ปรุงสุกตามความชอบ']
+            };
+        }
+
         window.onload = function() {
+            // ระบบลูกผสม (Hybrid): เช็กว่า menus.js โหลดสำเร็จหรือไม่
+            const badge = document.getElementById('data-source-badge');
             if (typeof DEFAULT_MENUS !== 'undefined' && Array.isArray(DEFAULT_MENUS) && DEFAULT_MENUS.length > 0) {
-                allMenus = DEFAULT_MENUS;
+                allMenus = DEFAULT_MENUS.map(enrichMenu);
+                if (badge) badge.textContent = `📁 menus.js (${allMenus.length})`;
             } else {
-                allMenus = FALLBACK_MENUS;
+                // ถ้า menus.js ไม่ทำงาน จะแสดงข้อความแจ้งเตือน
+                if (badge) badge.textContent = `⚠️ ไม่มีไฟล์ menus.js`;
+                showToast("ไม่พบไฟล์ menus.js กรุณาตรวจสอบว่ามีไฟล์อยู่ในโฟลเดอร์เดียวกัน");
             }
 
             renderFilterChips();
@@ -412,7 +399,7 @@
         };
 
         // ========================================================
-        // TAG FILTER ENGINE & COUNTER
+        // ระบบกรองแท็กอัจฉริยะ (Smart Tag Matcher)
         // ========================================================
         function renderFilterChips() {
             const container = document.getElementById('random-filter-chips');
@@ -448,30 +435,63 @@
             updateRandomPoolCount();
         }
 
+        // จับคู่แท็กให้ตรงกับโครงสร้างใน menus.js เสมอ
+        function menuMatchesTag(m, tag) {
+            const tags = (m.tags || []);
+            const cat = m.category || '';
+            const priceNum = parseInt((m.price || '').replace(/[^0-9]/g, '')) || 60;
+
+            if (tag === "ของหวาน/เครื่องดื่ม") {
+                return tags.includes("ของหวาน") || cat.includes("ของหวาน") || cat.includes("เครื่องดื่ม");
+            }
+            if (tag === "จานเดียว") {
+                return tags.includes("จานด่วน") || tags.includes("จานเดียว") || cat.includes("จานเดียว");
+            }
+            if (tag === "ประหยัด/สิ้นเดือน") {
+                return tags.includes("ประหยัด") || priceNum <= 50;
+            }
+            if (tag === "อาหารใต้") {
+                return tags.includes("อาหารใต้") || cat.includes("อาหารใต้");
+            }
+            if (tag === "เมนูเส้น") {
+                return tags.includes("เมนูเส้น") || cat.includes("เมนูเส้น");
+            }
+            if (tag === "คลีน") {
+                return tags.includes("คลีน") || cat.includes("คลีน");
+            }
+            if (tag === "ไม่เผ็ด") return tags.includes("ไม่เผ็ด");
+            if (tag === "เผ็ด") return tags.includes("เผ็ด");
+            if (tag === "ยอดฮิต") return tags.includes("ยอดฮิต");
+            if (tag === "มื้อดึก") {
+                return tags.includes("มื้อดึก") || (m.mealTimes && m.mealTimes.includes("latenight"));
+            }
+            return tags.includes(tag);
+        }
+
         function getFilteredPool() {
             let pool = allMenus.filter(m => {
                 if (globalMode !== 'all' && m.mode && !m.mode.includes(globalMode)) return false;
                 return true;
             });
 
+            // กรองเมนูโปรด
             const favOnly = document.getElementById('toggle-fav-only').checked;
             if (favOnly) pool = pool.filter(m => favorites.includes(m.id));
 
+            // กรองล็อกวัตถุดิบ
             const lockIng = document.getElementById('lock-ingredient-select').value;
             if (lockIng) {
                 pool = pool.filter(m => {
-                    const blob = (m.name + ' ' + (m.ingredients || []).join(' ')).toLowerCase();
+                    const blob = (m.name + ' ' + (m.ingredients || []).join(' ') + ' ' + (m.tags || []).join(' ')).toLowerCase();
                     return blob.includes(lockIng.toLowerCase());
                 });
             }
 
+            // กรองตามชิปแท็ก
             if (selectedTags.size > 0) {
                 pool = pool.filter(m => {
-                    const menuTags = (m.tags || []);
-                    if (m.category) menuTags.push(m.category);
                     for (let requiredTag of selectedTags) {
-                        const hasTag = menuTags.some(t => t.toLowerCase().includes(requiredTag.toLowerCase()));
-                        if (!hasTag) return false;
+                        if (!menuMatchesTag(m, requiredTag)) return false;
                     }
                     return true;
                 });
@@ -492,7 +512,7 @@
         }
 
         // ========================================================
-        // RANDOMIZER
+        // ระบบสุ่มเมนู
         // ========================================================
         function startRandomize() {
             const pool = getFilteredPool();
@@ -512,7 +532,7 @@
             let ticks = 0;
             const interval = setInterval(() => {
                 const randomItem = pool[Math.floor(Math.random() * pool.length)];
-                spinEmoji.textContent = randomItem.emoji || '🍽️';
+                spinEmoji.textContent = randomItem.emoji;
                 spinName.textContent = randomItem.name;
                 ticks++;
 
@@ -521,9 +541,9 @@
                     const winner = pool[Math.floor(Math.random() * pool.length)];
                     currentRandom = winner;
 
-                    document.getElementById('res-emoji').textContent = winner.emoji || '🍽️';
+                    document.getElementById('res-emoji').textContent = winner.emoji;
                     document.getElementById('res-name').textContent = winner.name;
-                    document.getElementById('res-meta').innerHTML = `<span>💰 ${winner.price || '50-60 บาท'}</span><span>•</span><span>⏱️ ${winner.time || '15 นาที'}</span>`;
+                    document.getElementById('res-meta').innerHTML = `<span>💰 ${winner.price}</span><span>•</span><span>⏱️ ${winner.time}</span>`;
                     
                     document.getElementById('res-tags').innerHTML = (winner.tags || []).map(t => 
                         `<span class="bg-orange-50 text-brand-600 border border-orange-200/80 text-[11px] px-2.5 py-0.5 rounded-full font-medium">#${t}</span>`
@@ -533,7 +553,7 @@
                     document.getElementById('random-result').classList.remove('hidden');
                     document.getElementById('btn-spin-main').disabled = false;
                 }
-            }, 70);
+            }, 65);
         }
 
         function openCurrentRandomDetail() {
@@ -541,23 +561,31 @@
         }
 
         // ========================================================
-        // MODALS & DETAIL
+        // MODAL & FAVORITES
         // ========================================================
         function openDetailModal(id) {
             const item = allMenus.find(m => m.id === id);
             if (!item) return;
             activeDetailId = id;
 
-            document.getElementById('modal-emoji').textContent = item.emoji || '🍽️';
+            document.getElementById('modal-emoji').textContent = item.emoji;
             document.getElementById('modal-name').textContent = item.name;
-            document.getElementById('modal-meta').textContent = `${item.price || '50-60 บาท'} • ${item.time || '15 นาที'}`;
+            document.getElementById('modal-meta').textContent = `${item.price} • ${item.time}`;
             document.getElementById('modal-maps-link').href = `https://www.google.com/maps/search/${encodeURIComponent(item.name + ' ฮาลาล ใกล้ฉัน')}`;
 
             const ingBox = document.getElementById('modal-ingredients');
-            ingBox.innerHTML = (item.ingredients || ['วัตถุดิบตามความเหมาะสม']).map(i => `<li class="flex items-center gap-1.5"><span class="text-brand-500">•</span> ${i}</li>`).join('');
+            ingBox.innerHTML = (item.ingredients || []).map(i => `<li class="flex items-center gap-1.5"><span class="text-brand-500">•</span> ${i}</li>`).join('');
+
+            const subBox = document.getElementById('modal-substitutes');
+            if (item.substitutes) {
+                subBox.textContent = "💡 เคล็ดลับ/ทดแทน: " + item.substitutes;
+                subBox.classList.remove('hidden');
+            } else {
+                subBox.classList.add('hidden');
+            }
 
             const stepBox = document.getElementById('modal-steps');
-            stepBox.innerHTML = (item.steps || ['ปรุงสุกตามความชอบ']).map(s => `<li>${s}</li>`).join('');
+            stepBox.innerHTML = (item.steps || []).map(s => `<li>${s}</li>`).join('');
 
             updateModalFavBtn();
             document.getElementById('detail-modal').classList.remove('hidden');
@@ -622,24 +650,23 @@
             active.classList.remove('text-gray-400', 'font-medium');
 
             if (tabId === 'browse') renderBrowseList();
-            if (tabId === 'battle') initBattle();
             if (tabId === 'personal') renderFavoritesList();
         }
 
         function renderBrowseList() {
             const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-            let list = getFilteredPool();
+            let list = allMenus;
             if (q) {
-                list = list.filter(m => (m.name + ' ' + (m.tags || []).join(' ')).toLowerCase().includes(q));
+                list = list.filter(m => (m.name + ' ' + (m.tags || []).join(' ') + ' ' + (m.ingredients || []).join(' ')).toLowerCase().includes(q));
             }
             document.getElementById('browse-count').textContent = `พบ ${list.length} เมนู`;
             document.getElementById('browse-list').innerHTML = list.map(m => `
                 <div onclick="openDetailModal(${m.id})" class="bg-white p-3.5 rounded-2xl border border-orange-100 flex items-center justify-between cursor-pointer hover:border-brand-300 shadow-xs">
                     <div class="flex items-center gap-2.5">
-                        <span class="text-2xl">${m.emoji || '🍽️'}</span>
+                        <span class="text-2xl">${m.emoji}</span>
                         <div>
                             <div class="text-xs font-bold text-gray-800">${m.name}</div>
-                            <div class="text-[10px] text-gray-400">${m.price || '50-60 บาท'} • ${m.time || '15 นาที'}</div>
+                            <div class="text-[10px] text-gray-400">${m.price} • ${m.time}</div>
                         </div>
                     </div>
                     <span class="text-gray-300 text-xs">›</span>
@@ -652,7 +679,7 @@
             document.getElementById('favorites-list-container').innerHTML = list.map(m => `
                 <div onclick="openDetailModal(${m.id})" class="bg-orange-50/50 p-3.5 rounded-2xl border border-orange-200 flex items-center justify-between cursor-pointer">
                     <div class="flex items-center gap-2.5">
-                        <span class="text-2xl">${m.emoji || '🍽️'}</span>
+                        <span class="text-2xl">${m.emoji}</span>
                         <div class="text-xs font-bold text-gray-800">${m.name}</div>
                     </div>
                     <span class="text-brand-600 text-xs font-semibold">ดูสูตร ›</span>
@@ -660,36 +687,30 @@
             `).join('') || '<p class="text-center text-xs text-gray-400 py-4">ยังไม่มีเมนูโปรด กดบันทึก ❤️ ได้จากหน้ารายละเอียดเมนู</p>';
         }
 
-        // ========================================================
-        // TOAST NOTIFICATION
-        // ========================================================
-        let toastTimer;
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.classList.remove('opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2200);
         }
 
-        function openContextModal() { showToast("ตัวกรองเพิ่มเติมกำลังพัฒนา"); }
-        function openImportModal() { showToast("อัปเดตเมนูเพิ่มได้ผ่านไฟล์ menus.js"); }
-        function initBattle() {
-            const pool = [...allMenus].sort(() => 0.5 - Math.random()).slice(0, 2);
-            document.getElementById('battle-arena').innerHTML = pool.map(m => `
-                <button onclick="showToast('คุณเลือก ${m.name}!')" class="p-3.5 bg-orange-50 border border-orange-200 rounded-2xl text-center cursor-pointer hover:border-brand-500">
-                    <div class="text-3xl mb-1">${m.emoji || '🍽️'}</div>
-                    <div class="text-xs font-bold text-gray-800">${m.name}</div>
-                </button>
-            `).join('');
-        }
+        let quizAnswers = { 1: null, 2: null };
         function selectQuizAnswer(q, val) {
+            quizAnswers[q] = val;
             document.querySelectorAll(`.quiz-opt-${q}`).forEach(b => b.classList.remove('bg-orange-100', 'border-brand-500', 'font-bold'));
             event.target.classList.add('bg-orange-100', 'border-brand-500', 'font-bold');
         }
+
         function calculateMoodQuiz() {
-            const winner = allMenus[Math.floor(Math.random() * allMenus.length)];
-            document.getElementById('quiz-healing-msg').textContent = `เมนูที่เหมาะกับอารมณ์ของคุณตอนนี้ที่สุดคือ: ${winner.name}!`;
+            if (!quizAnswers[1] || !quizAnswers[2]) {
+                showToast("กรุณาตอบคำถามให้ครบก่อนนะครับ");
+                return;
+            }
+            let candidates = allMenus.filter(m => (m.moods && m.moods.includes(quizAnswers[1])) || (m.tags && m.tags.includes(quizAnswers[2])));
+            if (candidates.length === 0) candidates = allMenus;
+            const winner = candidates[Math.floor(Math.random() * candidates.length)];
+            document.getElementById('quiz-healing-msg').textContent = `เมนูที่เหมาะกับอารมณ์ของคุณตอนนี้ที่สุดคือ: ${winner.name}! 🍽️`;
             document.getElementById('quiz-top-match').innerHTML = `
                 <div onclick="openDetailModal(${winner.id})" class="bg-white p-3.5 rounded-2xl border border-orange-200 flex items-center justify-between cursor-pointer">
                     <span class="text-xs font-bold text-gray-800">${winner.emoji} ${winner.name}</span>
@@ -699,6 +720,7 @@
             document.getElementById('quiz-form-container').classList.add('hidden');
             document.getElementById('quiz-result-container').classList.remove('hidden');
         }
+
         function resetMoodQuiz() {
             document.getElementById('quiz-result-container').classList.add('hidden');
             document.getElementById('quiz-form-container').classList.remove('hidden');
